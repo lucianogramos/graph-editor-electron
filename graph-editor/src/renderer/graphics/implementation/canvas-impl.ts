@@ -29,6 +29,14 @@ export class CanvasImpl implements Canvas {
         return this.stage.draggable();
     }
 
+    public get x(): number {
+        return this.stage.x();
+    }
+
+    public get y(): number {
+        return this.stage.y();
+    }
+
     public setWidth(width: number): void {
         this.stage.width(width);
     }

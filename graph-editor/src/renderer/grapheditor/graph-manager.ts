@@ -37,7 +37,7 @@ export class GraphManager {
     ) {
         this.containerElem = document.getElementById(containerId);
         this.canvas = Graphics.createCanvas(containerId, width, height);
-        // this.canvas.setDraggable(true);
+        this.canvas.setDraggable(true);
         this.layer = Graphics.createLayer();
         this.canvas.addLayer(this.layer);
         this.layer.draw();
@@ -58,8 +58,8 @@ export class GraphManager {
                 
                 if (domEvent && domEvent.clientX !== undefined && this.containerElem) {
                     const rect = this.containerElem.getBoundingClientRect();
-                    const x = domEvent.clientX - rect.left;
-                    const y = domEvent.clientY - rect.top;
+                    const x = domEvent.clientX - rect.left - this.canvas.x;
+                    const y = domEvent.clientY - rect.top - this.canvas.y;
                     
                     await this.addVertex(x, y);
                 }
