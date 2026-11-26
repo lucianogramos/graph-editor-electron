@@ -99,7 +99,7 @@
                         <button id="edge-weighted-option" class="tool-option" data-value="weighted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="m519-61-83-83 143-142-293-293-142 143-83-83 57-56-59-60 86-86-60-59 95-95 59 60 86-86 60 59 56-57 83 83-143 142 293 293 142-143 83 83-57 56 59 60-86 86 60 59-95 95-59-60-86 86-60-59-56 57Z"/></svg></button>
                         <button id="edge-unweighted-option" class="tool-option" data-value="unweighted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M289.5-249.5Q217-342 217-480q0-141 72.5-232T480-803q118 0 190.5 92.5T743-480q0 138-72.5 230.5T480-157q-118 0-190.5-92.5ZM573-347.21q31-58.21 31-132.79 0-74.58-31-132.79Q542-671 480-671t-93 58.21Q356-554.58 356-480q0 74.58 31 132.79Q418-289 480-289t93-58.21Z"/></svg></button>
                         <div id="edge-weight-container" class="hidden flex-col p-1">
-                            <input type="number" id="edge-weight-input" value="1" min="1" class="w-12 border border-border-color rounded p-1 bg-surface-2 text-primary text-sm text-center" />
+                            <input type="number" id="edge-weight-input" value="0" class="w-12 border border-border-color rounded-md p-1 bg-surface-2 text-primary text-sm text-center" />
                         </div>
                     </div>
                     <button id="btn-erase-tool" class="relative tool-option pr-3 pb-3">
@@ -126,6 +126,10 @@
                 </div>
             </div>
         </div>
+        <footer class="flex flex-col gap-1 text-xs text-secondary text-center pb-2">
+            <p>Créditos</p>
+            <p>Ícones fornecidos por <a href="https://fonts.google.com/icons" target="_blank" class="underline">Google Material Symbols</a> (Apache 2.0).</p>
+        </footer>
     </div>
     <script type="module" src="./renderer.js"></script>
 </body>

@@ -1,6 +1,8 @@
 import { Vector2 } from '../graphics/vector2';
 import { Layer } from '../graphics/interface/layer.interface';
 import { LineShape } from '../graphics/interface/line-shape.interface';
+import { getCurrentThemeColors } from '../theme';
+import * as Graphics from '../graphics/graphics-gateway';
 
 export class SemiEdge {
     private controlPoints: Vector2[] = [];
@@ -10,8 +12,6 @@ export class SemiEdge {
     constructor(
         private startX: number,
         private startY: number,
-        private graphicsGateway: { createLine: (points: Vector2[]) => LineShape },
-        private directed: boolean = false,
         private layer: Layer
     ) {
         const initialPoints = [
@@ -19,8 +19,9 @@ export class SemiEdge {
             new Vector2(this.startX, this.startY)
         ];
 
-        this.lineShape = this.graphicsGateway.createLine(initialPoints);
+        this.lineShape = Graphics.createLine(initialPoints);
         this.lineShape.setTension(0.3);
+        this.lineShape.setFill(getCurrentThemeColors().edgeColor);
 
         this.layer.addShape(this.lineShape);
         this.layer.batchDraw();

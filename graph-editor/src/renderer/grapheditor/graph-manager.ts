@@ -169,7 +169,7 @@ export class GraphManager {
         if (!this.firstSelectedVertex) {
             this.firstSelectedVertex = vertex;
             this.cleanupSemiEdge();
-            this.semiEdge = new SemiEdge(vertex.getX(), vertex.getY(), Graphics, this.edgeDirected, this.layer);
+            this.semiEdge = new SemiEdge(vertex.getX(), vertex.getY(), this.layer);
             this.layer.batchDraw();
         } else {
             const source = this.firstSelectedVertex;
