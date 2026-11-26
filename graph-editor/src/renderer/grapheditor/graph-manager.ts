@@ -70,8 +70,8 @@ export class GraphManager {
             this.containerElem.addEventListener('mousemove', (domEvent: MouseEvent) => {
                 if (this.activeTool === 'edge' && this.containerElem) {
                     const rect = this.containerElem.getBoundingClientRect();
-                    const x = domEvent.clientX - rect.left;
-                    const y = domEvent.clientY - rect.top;
+                    const x = domEvent.clientX - rect.left - this.canvas.x;
+                    const y = domEvent.clientY - rect.top - this.canvas.y;
                     
                     this.updateSemiEdgePointer(x, y);
                 }
@@ -129,11 +129,13 @@ export class GraphManager {
     public processEvent(type: string, eventData: { vertex: Vertex; x?: number; y?: number }): void {
         if (type === 'CLICK') {
             this.handleVertexClick(eventData.vertex);
-        } else if (type === 'DBLCLICK') {
+        }
+        else if (type === 'DBLCLICK') {
             if (this.activeTool === 'select') {
                 eventData.vertex.openInlineEdit();
             }
-        } else if (type === 'MOVE') {
+        }
+        else if (type === 'MOVE') {
             this.updateConnectedEdges(eventData.vertex);
         }
     }
@@ -163,6 +165,7 @@ export class GraphManager {
         if (this.firstSelectedVertex === vertex) {
             this.firstSelectedVertex = null;
             this.cleanupSemiEdge();
+            this.addEdge(vertex, vertex);
             return;
         }
 
@@ -171,7 +174,8 @@ export class GraphManager {
             this.cleanupSemiEdge();
             this.semiEdge = new SemiEdge(vertex.getX(), vertex.getY(), this.layer);
             this.layer.batchDraw();
-        } else {
+        }
+        else {
             const source = this.firstSelectedVertex;
             this.firstSelectedVertex = null;
             this.cleanupSemiEdge();
@@ -200,9 +204,7 @@ export class GraphManager {
         
         try {
             const res = await window.api.addEdge(source.getId(), target.getId(), weight, this.edgeDirected);
-            if (res) {
-                backendEdgeId = res;
-            }
+            backendEdgeId = res;
         } catch (error) {
             console.error("Erro ao registar aresta no backend:", error);
         }
