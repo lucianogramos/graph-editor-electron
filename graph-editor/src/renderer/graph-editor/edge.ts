@@ -224,6 +224,18 @@ export class Edge {
         return this.targetId;
     }
 
+    public getWeight(): number {
+        return this.weight;
+    }
+
+    public isDirected(): boolean {
+        return this.directed;
+    }
+
+    public isWeighted(): boolean {
+        return this.weighted;
+    }
+
     public destroy(): void {
         this.layer.removeShape(this.lineShape);
         this.lineShape.destroy();
