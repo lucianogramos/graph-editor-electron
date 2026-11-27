@@ -65,7 +65,7 @@ export async function titleBarInit() {
         }
 
         toggleThemeButton.setAttribute('data-theme', newTheme);
-        await window.api.changeTheme(newTheme);
+        window.api.changeTheme(newTheme);
         updateTheme();
     });
 }
