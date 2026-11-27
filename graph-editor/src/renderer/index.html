@@ -45,17 +45,6 @@
                                 <span class="title-bar-dropdown-menu-option-shortcut">CTRL + Y</span>
                             </button>
                         </div>
-                        <div class="divider"></div>
-                        <div class="title-bar-dropdown-menu-section">
-                            <button class="title-bar-dropdown-menu-option">
-                                <span>Adicionar Vértice</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + B</span>
-                            </button>
-                            <button class="title-bar-dropdown-menu-option">
-                                <span>Adicionar Aresta</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + E</span>
-                            </button>
-                        </div>
                     </div>
                 </div>
 
@@ -66,6 +55,9 @@
                         <div class="title-bar-dropdown-menu-section">
                             <button class="title-bar-dropdown-menu-option">DFS</button>
                             <button class="title-bar-dropdown-menu-option">BFS</button>
+                            <button class="title-bar-dropdown-menu-option">Dijkstra</button>
+                            <button class="title-bar-dropdown-menu-option">Kruskal</button>
+                            <button class="title-bar-dropdown-menu-option">Prim</button>
                         </div>
                     </div>
                 </div>
@@ -78,8 +70,14 @@
         </header>
 
         <div id="main-container" class="w-full h-full flex gap-2 p-2">
-            <div class="relative h-full w-full border border-border-color rounded-lg">
-                <div id="editor" class="w-full h-full rounded-lg overflow-hidden scrollbar-none"></div>
+            <div class="h-full w-full border border-border-color rounded-lg">
+                <div class="relative w-full h-full">
+                    <div id="editor" class="w-full h-full rounded-lg overflow-hidden scrollbar-none"></div>
+                    <div class="flex absolute top-0 left-0 bg-surface-3 rounded-tl-lg rounded-br-lg">
+                        <div class="py-2 px-4 hover:bg-surface-4 rounded-tl-lg cursor-pointer">Editor</div>
+                        <div class="py-2 px-4 hover:bg-surface-4 rounded-br-lg cursor-pointer">Matriz de Adjacência</div>
+                    </div>
+                </div>
                 <div class="absolute flex flex-col right-2 top-[50%] translate-y-[-50%] border border-border-color rounded-lg bg-surface-1">
                     <button id="btn-select-tool" class="relative tool-option pr-3 pb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-4 h-4 self-center shrink-0"><path d="m333-463 56-79h134L333-692v229ZM567 7 407-334 197-39v-932l720 565H557L717-64 567 7ZM389-542Z"/></svg>
@@ -109,23 +107,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- weight input -->
-        <div class="absolute hidden left-[50%] translate-x-[-50%] top-[50%] translate-y-[-50%]">
-            <div class="w-full max-w-sm flex flex-col gap-2 p-4 bg-surface-2 border border-border-color rounded-lg">
-                <label for="email" class="block text-sm font-medium">
-                    Digite o peso da aresta:
-                </label>
-
-                <div class="relative flex items-center">
-                    <span class="absolute left-3 text-secondary pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="m519-61-83-83 143-142-293-293-142 143-83-83 57-56-59-60 86-86-60-59 95-95 59 60 86-86 60 59 56-57 83 83-143 142 293 293 142-143 83 83-57 56 59 60-86 86 60 59-95 95-59-60-86 86-60-59-56 57Z"/></svg></span>
-                    <input
-                        type="text" id="edge-weight-input" placeholder="Ex: 10"
-                        class="w-full pl-11 pr-3 py-2 bg-surface-2 placeholder:text-secondary text-sm rounded-xl border border-border-color shadow-inner focus:outline-none focus:ring-2 focus:ring-border-color/50 dark:focus:ring-border-color/20 transition-all duration-200"
-                    />
-                </div>
-            </div>
-        </div>
+        
         <footer class="flex flex-col gap-1 text-xs text-secondary text-center pb-2">
             <p>Créditos</p>
             <p>Ícones fornecidos por <a href="https://fonts.google.com/icons" target="_blank" class="underline">Google Material Symbols</a> (Apache 2.0).</p>
