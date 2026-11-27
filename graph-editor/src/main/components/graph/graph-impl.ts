@@ -12,14 +12,14 @@ export class GraphImpl implements Graph {
     private _edgesIdMap: WeakMap<Edge, number> = new WeakMap<Edge, number>();
 
     public createVertex(label?: string): number {
-        this._verticesMap.set(this._currentVertexId, new VertexImpl(label ?? this._currentVertexId.toString()));
+        this._verticesMap.set(this._currentVertexId, new VertexImpl(this._currentVertexId, label ?? this._currentVertexId.toString()));
         return this._currentVertexId++;
     }
 
     public removeVertex(id: number): boolean {
         const v = this.getVertex(id);
         if (v === undefined) return false;
-        const edges = v.getAdjacencyList();
+        const edges = v.getIncidentEdges();
         for (const e of edges)
             this.deleteEdgeOfMapsByEdge(e);
         v.removeAllEdges();

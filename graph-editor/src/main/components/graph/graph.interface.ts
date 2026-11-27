@@ -1,4 +1,3 @@
-import { Edge } from "./edge.interface";
 import { Vertex } from "./vertex.interface";
 
 export interface Graph {

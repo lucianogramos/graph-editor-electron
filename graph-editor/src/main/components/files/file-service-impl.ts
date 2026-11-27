@@ -35,4 +35,8 @@ export class FileServiceImpl implements FileService {
     public joinPathToUserPath(path: string): string {
         return nodepath.join(app.getPath('userData'), path);
     }
+
+    public join(...paths: string[]): string {
+        return nodepath.join(...paths);
+    }
 }

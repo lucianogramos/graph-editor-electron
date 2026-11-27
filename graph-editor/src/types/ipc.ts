@@ -12,11 +12,17 @@ export interface ThemeColors {
     edgeWeightBgColor: string;
 }
 
+export interface SaveFileError {
+    canceled: boolean;
+    message?: string;
+}
+
 export interface Api {
     quit: () => void;
+    saveGraph: (vertexPosition: {[id: number]: { x: number, y: number }}) => Promise<SaveFileError>;
     getTheme: () => Promise<Themes>;
     getThemeColors: () => Promise<ThemeColors>;
-    changeTheme: (theme: Themes) => Promise<void>;
+    changeTheme: (theme: Themes) => void;
     addVertex: (label?: string) => Promise<number>;
     removeVertex: (id: number) => Promise<boolean>;
     addEdge: (uId: number, vId: number, weight: number, directed: boolean) => Promise<number>;

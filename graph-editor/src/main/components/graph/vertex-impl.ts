@@ -2,14 +2,20 @@ import { Edge } from "./edge.interface";
 import { Vertex } from "./vertex.interface";
 
 export class VertexImpl implements Vertex {
+    private _id: number;
     private _label: string;
     private _adj: [Vertex, Edge][] = [];
+
+    public get id(): number {
+        return this._id;
+    }
 
     public get label(): string {
         return this._label;
     }
 
-    public constructor(label: string = "") {
+    public constructor(id: number, label: string = "") {
+        this._id = id;
         this._label = label;
     }
 
@@ -51,12 +57,16 @@ export class VertexImpl implements Vertex {
         this._adj.length = 0;
     }
 
-    public getAdjacencyList(): Edge[] {
-        return this._adj.map(e => e[1]);
+    public getAdjacencyList(): [Vertex, number][] {
+        return this._adj.map(e => [e[0], e[1].weight]);
     }
 
     public getAdjacentVertices(): Vertex[] {
         return this._adj.map(e => e[1].v);
+    }
+
+    public getIncidentEdges(): Edge[] {
+        return this._adj.map(e => e[1]);
     }
 
     public setLabel(label: string): void {

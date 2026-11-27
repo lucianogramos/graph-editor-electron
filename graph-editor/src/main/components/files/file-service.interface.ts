@@ -8,4 +8,5 @@ export interface FileService {
     writeSync: (path: string, data: string) => void;
     writeAsync: (path: string, data: string, callback: NoParamCallback) => void;
     joinPathToUserPath: (path: string) => string;
+    join: (...paths: string[]) => string;
 }

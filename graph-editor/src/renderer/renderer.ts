@@ -55,6 +55,19 @@ window.addEventListener('resize', () => {
     }, 250);
 });
 
+document.getElementById('save-file-button')?.addEventListener('click', async () => {
+    const vertexPositions: Record<number, { x: number, y: number }> = {};
+    const vertices = graphManager.getVertices();
+
+    for (const v of vertices) {
+        vertexPositions[v.getId()] = {
+            x: v.getX(), y: v.getY()
+        };
+    }
+
+    window.api.saveGraph(vertexPositions);
+});
+
 toolManager.init();
 
 editorElem.addEventListener('auxclick', (e: MouseEvent) => {
