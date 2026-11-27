@@ -1,7 +1,8 @@
 import { titleBarInit } from "./title-bar";
-import { GraphManager } from "./grapheditor/graph-manager";
-import { ToolManager, ToolType } from "./grapheditor/tool-manager";
+import { GraphManager } from "./graph-editor/graph-manager";
+import { ToolManager, ToolType } from "./graph-editor/tool-manager";
 import { updateTheme } from "./theme";
+import { MatrixViewer } from "./graph-editor/matrix-viewer";
 
 await updateTheme();
 titleBarInit();
@@ -9,10 +10,41 @@ titleBarInit();
 const editorElem = document.getElementById("editor") as HTMLDivElement;
 const weightValueInput = document.getElementById('edge-weight-input') as HTMLInputElement;
 const weightInputContainer = document.getElementById('edge-weight-container') as HTMLElement;
+const matrixElem = document.getElementById("adjacency-matrix") as HTMLDivElement;
+const editorTab = document.getElementById("editor-tab") as HTMLButtonElement;
+const matrixTab = document.getElementById("matrix-tab") as HTMLButtonElement;
+const matrixGridToggle = document.getElementById("matrix-grid-toggle") as HTMLButtonElement;
+const editorTools = document.getElementById("editor-tools") as HTMLDivElement;
 
 const toolManager = new ToolManager();
 const graphManager = new GraphManager("editor", editorElem.clientWidth, editorElem.clientHeight, toolManager);
+const matrixViewer = new MatrixViewer(matrixElem, matrixGridToggle);
 const canvas = graphManager.getCanvas();
+
+if (editorTab && matrixTab) {
+    editorTab.addEventListener("click", () => {
+        editorElem.classList.remove("hidden");
+        matrixElem.classList.add("hidden");
+        editorTools.classList.remove("hidden");
+        editorTools.classList.add("flex");
+        matrixGridToggle.classList.add("hidden");
+        editorTab.setAttribute("data-selected", "true");
+        matrixTab.removeAttribute("data-selected");
+        canvas.setSize(editorElem.clientWidth, editorElem.clientHeight);
+    });
+
+    matrixTab.addEventListener("click", () => {
+        matrixViewer.renderAdjacencyMatrix(graphManager.getVertices(), graphManager.getEdges());
+        editorElem.classList.add("hidden");
+        matrixElem.classList.remove("hidden");
+        editorTools.classList.add("hidden");
+        editorTools.classList.remove("flex");
+        matrixGridToggle.classList.remove("hidden");
+        matrixGridToggle.classList.add("flex");
+        matrixTab.setAttribute("data-selected", "true");
+        editorTab.removeAttribute("data-selected");
+    });
+}
 
 let timeoutId: number | undefined = undefined;
 
@@ -24,25 +56,6 @@ window.addEventListener('resize', () => {
 });
 
 toolManager.init();
-
-let isSpacePressed = false;
-
-window.addEventListener('keydown', (e: KeyboardEvent) => {
-    const activeElem = document.activeElement as HTMLElement;
-    if (activeElem && ['INPUT', 'TEXTAREA'].includes(activeElem.tagName)) return;
-
-    if (e.code === 'Space' && !isSpacePressed) {
-        isSpacePressed = true;
-        editorElem.style.cursor = 'grab';
-    }
-});
-
-window.addEventListener('keyup', (e: KeyboardEvent) => {
-    if (e.code === 'Space') {
-        isSpacePressed = false;
-        editorElem.style.cursor = 'default';
-    }
-});
 
 editorElem.addEventListener('auxclick', (e: MouseEvent) => {
     if (e.button === 1) e.preventDefault();
@@ -128,7 +141,8 @@ function updateEdgeParameters() {
 toolManager.onToolChange((tool: ToolType) => {
     if (tool === 'edge') {
         updateEdgeParameters();
-    } else {
+    }
+    else {
         if (weightInputContainer) {
             weightInputContainer.classList.remove('flex');
             weightInputContainer.classList.add('hidden');
