@@ -1,7 +1,7 @@
 import { Vertex } from "./vertex.interface";
 
 export interface Graph {
-    createVertex: (label?: string) => number;
+    createVertex: () => number;
     removeVertex: (id: number) => boolean;
     connectVertices: (uId: number, vId: number, weight: number, weighted: boolean, directed: boolean) => number;
     disconnectVertices: (id: number) => boolean;
@@ -9,4 +9,5 @@ export interface Graph {
     getVertices: () => Vertex[];
     hasVertex: (id: number) => boolean;
     clear: () => void;
+    size: () => number;
 }

@@ -13,7 +13,7 @@ export class GraphManager {
     private layer: Layer;
     private containerElem: HTMLElement | null;
     
-    private vertices: Vertex[] = [];
+    private vertices: Map<number, Vertex> = new Map();
     private edges: Edge[] = [];
     
     private firstSelectedVertex: Vertex | null = null;
@@ -80,7 +80,7 @@ export class GraphManager {
         }
 
         onChangeTheme(() => {
-            for (const v of this.vertices) {
+            for (const [_, v] of this.vertices) {
                 v.updateStyle();
             }
             for (const e of this.edges) {
@@ -106,7 +106,7 @@ export class GraphManager {
             console.error("Erro ao obter ID do vértice no backend:", error);
         }
 
-        if (this.vertices.length === 0) {
+        if (this.vertices.size === 0) {
             this.nextVertexNumber = 1;
         }
 
@@ -125,7 +125,7 @@ export class GraphManager {
         this.vertexObservers.set(newVertex.getId(), observerCallback);
         newVertex.addObserver(observerCallback);
 
-        this.vertices.push(newVertex);
+        this.vertices.set(id, newVertex);
         this.layer.batchDraw();
 
         return newVertex;
@@ -150,7 +150,7 @@ export class GraphManager {
         
         const isSelectMode = (tool === 'select');
         
-        for (const vertex of this.vertices) {
+        for (const [_, vertex] of this.vertices) {
             vertex.setDraggable(isSelectMode);
         }
         
@@ -304,7 +304,7 @@ export class GraphManager {
 
         vertex.destroy();
 
-        this.vertices = this.vertices.filter(v => v !== vertex);
+        this.vertices.delete(vertex.getId());
         this.layer.batchDraw();
     }
 
@@ -321,8 +321,8 @@ export class GraphManager {
             const forceInvert = edge.getSourceId() > edge.getTargetId();
             edge.setParallelIndex(idx, forceInvert);
 
-            const s = this.vertices.find(v => v.getId() === edge.getSourceId());
-            const t = this.vertices.find(v => v.getId() === edge.getTargetId());
+            const s = this.vertices.get(edge.getSourceId());
+            const t = this.vertices.get(edge.getTargetId());
             if (s && t) {
                 edge.updatePosition(s.getX(), s.getY(), t.getX(), t.getY());
             }
@@ -334,8 +334,8 @@ export class GraphManager {
         
         for (const edge of this.edges) {
             if (edge.isConnectedTo(vertexId)) {
-                const source = this.vertices.find(v => v.getId() === edge.getSourceId());
-                const target = this.vertices.find(v => v.getId() === edge.getTargetId());
+                const source = this.vertices.get(edge.getSourceId());
+                const target = this.vertices.get(edge.getTargetId());
 
                 if (source && target) {
                     edge.updatePosition(source.getX(), source.getY(), target.getX(), target.getY());
@@ -366,17 +366,24 @@ export class GraphManager {
             this.createVertex(vertexData.id, vertexData.label, vertexData.x, vertexData.y);
         }
         for (const vertexData of data) {
+            const v = this.vertices.get(vertexData.id);
             for (const [eId, vId, weight, weighted, directed] of vertexData.adjacencyList) {
-                // this.createEdge(eId, vertexData.id, vId, weighted, weight, directed);
+                const u = this.vertices.get(vId);
+                if (!v || !u || eId === -1) continue;
+                this.createEdge(eId, v, u, weighted, weight, directed);
             }
         }
     }
 
     public getVertices(): Vertex[] {
-        return this.vertices;
+        return Array.from(this.vertices.values());
     }
 
     public getEdges(): Edge[] {
         return this.edges;
+    }
+
+    private clear() {
+        // Remover todos os vértices e arestas
     }
 }

@@ -32,7 +32,7 @@ export interface Api {
     getTheme: () => Promise<Themes>;
     getThemeColors: () => Promise<ThemeColors>;
     changeTheme: (theme: Themes) => void;
-    addVertex: (label?: string) => Promise<number>;
+    addVertex: () => Promise<number>;
     removeVertex: (id: number) => Promise<boolean>;
     addEdge: (uId: number, vId: number, weight: number, weighted: boolean, directed: boolean) => Promise<number>;
     removeEdge: (id: number) => Promise<boolean>;

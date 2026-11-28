@@ -11,8 +11,8 @@ export class GraphImpl implements Graph {
     private _edgesMap: Map<number, Edge> = new Map<number, Edge>();
     private _edgesIdMap: WeakMap<Edge, number> = new WeakMap<Edge, number>();
 
-    public createVertex(label?: string): number {
-        this._verticesMap.set(this._currentVertexId, new VertexImpl(this._currentVertexId, label ?? this._currentVertexId.toString()));
+    public createVertex(): number {
+        this._verticesMap.set(this._currentVertexId, new VertexImpl(this._currentVertexId));
         return this._currentVertexId++;
     }
 
@@ -62,6 +62,10 @@ export class GraphImpl implements Graph {
         this._verticesMap.clear();
         this._edgesMap.clear();
         this._edgesIdMap = new WeakMap();
+    }
+
+    public size(): number {
+        return this._verticesMap.size;
     }
 
     private deleteEdgeOfMapsById(id: number) {

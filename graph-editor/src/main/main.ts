@@ -67,7 +67,7 @@ ipcMain.handle(IPC_CHANNELS.OPEN_GRAPH, async (event) => {
     graph.clear();
 
     const newData: Map<number, VertexResponseData & { newId: number }> = new Map();
-    
+
     for (const vertexData of data) {
         const id = graph.createVertex();
         newData.set(vertexData.id, { 
@@ -77,6 +77,8 @@ ipcMain.handle(IPC_CHANNELS.OPEN_GRAPH, async (event) => {
         });
     }
 
+    const visited = new Array<boolean>(graph.size());
+
     for (const [_, vertexData] of newData) {
         let i = 0;
         for (const [_, vId, weight, weighted, directed] of vertexData.adjacencyList) {
@@ -85,9 +87,14 @@ ipcMain.handle(IPC_CHANNELS.OPEN_GRAPH, async (event) => {
                 graph.clear();
                 return { canceled: true, message: 'Invalid vertex id' }
             }
+            if (!directed && visited[vNewId]) {
+                i++;
+                continue;
+            }
             const newEdgeId = graph.connectVertices(vertexData.newId, vNewId, weight, weighted, directed);
             vertexData.adjacencyList[i++][0] = newEdgeId;
         }
+        visited[vertexData.newId] = true;
     }
 
     const response: VertexResponseData[] = [];
@@ -109,6 +116,9 @@ ipcMain.handle(IPC_CHANNELS.OPEN_GRAPH, async (event) => {
 });
 
 ipcMain.handle(IPC_CHANNELS.SAVE_GRAPH, async (event, vertexRenderingData: {[id: number]: { x: number, y: number, label: string }}) => {
+    if (graph.size() === 0)
+        return { canceled: true, message: 'The graph is empty' };
+
     const window = BrowserWindow.fromWebContents(event.sender);
 
     const result = await dialog.showSaveDialog(window!, {
@@ -142,8 +152,11 @@ ipcMain.handle(IPC_CHANNELS.SAVE_GRAPH, async (event, vertexRenderingData: {[id:
         data?: NodeJS.ErrnoException;
     }
 
+    let filePath = result.filePath;
+    if (!filePath.endsWith('.json')) filePath += '.json';
+
     const ret = await new Promise<SaveFileError>((resolve, reject) => {
-        fileService.writeAsync(result.filePath, JSON.stringify(data), (error) => {
+        fileService.writeAsync(filePath, JSON.stringify(data), (error) => {
             if (error === null) resolve({ error: false });
             reject({ error: true, data: error });
         });
@@ -173,8 +186,8 @@ ipcMain.on(IPC_CHANNELS.CHANGE_THEME, (_, theme: Themes) => {
 
 // Graph Channels
 
-ipcMain.handle(IPC_CHANNELS.ADD_VERTEX, (_, label?: string) => {
-    return graph.createVertex(label);
+ipcMain.handle(IPC_CHANNELS.ADD_VERTEX, (_) => {
+    return graph.createVertex();
 });
 
 ipcMain.handle(IPC_CHANNELS.REMOVER_VERTEX, (_, id: number) => {
