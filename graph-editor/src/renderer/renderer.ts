@@ -55,16 +55,32 @@ window.addEventListener('resize', () => {
     }, 250);
 });
 
-document.getElementById('open-graph-button')?.addEventListener('click', async () => {
+window.addEventListener('keydown', (event) => {
+    const activeElem = document.activeElement as HTMLElement;
+    if (activeElem && ['INPUT', 'TEXTAREA'].includes(activeElem.tagName)) return;
+    const key = event.key.toLowerCase();
+    const ctrlKey = event.ctrlKey;
+    if (ctrlKey) {
+        if (key === 's')
+            saveGraph();
+        else if (key === 'o')
+            openGraph();
+    }
+});
+
+document.getElementById('open-graph-button')?.addEventListener('click', () => openGraph());
+document.getElementById('save-file-button')?.addEventListener('click', () => saveGraph());
+
+async function openGraph() {
     const data = await window.api.openGraph();
     if (data.canceled || data.data === undefined) {
-        // Mostrar pequeno modal na parte inferior direita da tela com mensagem de sucesso
+        // Mostrar pequeno modal na parte inferior direita da tela com mensagem de erro
         return;
     }
     graphManager.load(data.data);
-});
+}
 
-document.getElementById('save-file-button')?.addEventListener('click', async () => {
+async function saveGraph() {
     const vertexRenderingData: Record<number, { x: number, y: number, label: string }> = {};
     const vertices = graphManager.getVertices();
 
@@ -81,7 +97,7 @@ document.getElementById('save-file-button')?.addEventListener('click', async () 
         return;
     }
     // Mostrar pequeno modal na parte inferior direita da tela com a mensagem de erro
-});
+}
 
 toolManager.init();
 

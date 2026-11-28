@@ -36,6 +36,7 @@ export class ToolManager {
         window.addEventListener('keydown', (e: KeyboardEvent) => {
             const activeElem = document.activeElement as HTMLElement;
             if (activeElem && ['INPUT', 'TEXTAREA'].includes(activeElem.tagName)) return;
+            if (e.shiftKey || e.ctrlKey || e.altKey) return;
 
             const key = e.key.toLowerCase();
             if (key === 's') this.setTool('select');
