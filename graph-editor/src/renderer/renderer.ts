@@ -55,17 +55,32 @@ window.addEventListener('resize', () => {
     }, 250);
 });
 
+document.getElementById('open-graph-button')?.addEventListener('click', async () => {
+    const data = await window.api.openGraph();
+    if (data.canceled || data.data === undefined) {
+        // Mostrar pequeno modal na parte inferior direita da tela com mensagem de sucesso
+        return;
+    }
+    graphManager.load(data.data);
+});
+
 document.getElementById('save-file-button')?.addEventListener('click', async () => {
-    const vertexPositions: Record<number, { x: number, y: number }> = {};
+    const vertexRenderingData: Record<number, { x: number, y: number, label: string }> = {};
     const vertices = graphManager.getVertices();
 
     for (const v of vertices) {
-        vertexPositions[v.getId()] = {
-            x: v.getX(), y: v.getY()
+        vertexRenderingData[v.getId()] = {
+            x: v.getX(), y: v.getY(), label: v.getLabel()
         };
     }
 
-    window.api.saveGraph(vertexPositions);
+    const response = await window.api.saveGraph(vertexRenderingData);
+
+    if (!response.canceled) {
+        // Mostrar pequeno modal na parte inferior direita da tela com mensagem de sucesso
+        return;
+    }
+    // Mostrar pequeno modal na parte inferior direita da tela com a mensagem de erro
 });
 
 toolManager.init();

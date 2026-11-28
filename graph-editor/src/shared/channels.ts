@@ -6,6 +6,7 @@ function createChannel(channel: string) {
 
 export const IPC_CHANNELS = {
     QUIT: createChannel('quit'),
+    OPEN_GRAPH: createChannel('open-graph'),
     SAVE_GRAPH: createChannel('save-graph'),
     GET_THEME: createChannel('get-theme'),
     GET_THEME_COLORS: createChannel('get-theme-colors'),

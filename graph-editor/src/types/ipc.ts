@@ -12,6 +12,14 @@ export interface ThemeColors {
     edgeWeightBgColor: string;
 }
 
+export interface VertexData {
+    id: number;
+    adjacencyList: [number, number, number, boolean, boolean][]; // [0]: edgeId, [1]: vertexId, [2]: weight, [3]: weighted, [4]: directed 
+    label: string;
+    x: number;
+    y: number;
+}
+
 export interface SaveFileError {
     canceled: boolean;
     message?: string;
@@ -19,12 +27,13 @@ export interface SaveFileError {
 
 export interface Api {
     quit: () => void;
-    saveGraph: (vertexPosition: {[id: number]: { x: number, y: number }}) => Promise<SaveFileError>;
+    openGraph: () => Promise<{ canceled: boolean, message?: string, data?: VertexData[] }>
+    saveGraph: (vertexRenderingData: {[id: number]: { x: number, y: number, label: string }}) => Promise<SaveFileError>;
     getTheme: () => Promise<Themes>;
     getThemeColors: () => Promise<ThemeColors>;
     changeTheme: (theme: Themes) => void;
     addVertex: (label?: string) => Promise<number>;
     removeVertex: (id: number) => Promise<boolean>;
-    addEdge: (uId: number, vId: number, weight: number, directed: boolean) => Promise<number>;
+    addEdge: (uId: number, vId: number, weight: number, weighted: boolean, directed: boolean) => Promise<number>;
     removeEdge: (id: number) => Promise<boolean>;
 }

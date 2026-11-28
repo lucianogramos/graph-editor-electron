@@ -26,13 +26,13 @@ export class GraphImpl implements Graph {
         return this._verticesMap.delete(id);
     }
 
-    public connectVertices(uId: number, vId: number, weight: number, directed: boolean): number {
+    public connectVertices(uId: number, vId: number, weight: number, weighted: boolean, directed: boolean): number {
         const u = this.getVertex(uId);
         const v = this.getVertex(vId);
         if (u === undefined || v === undefined)
             return -1;
         
-        const e = new EdgeImpl(u, v, weight, directed);
+        const e = new EdgeImpl(u, v, weight, weighted, directed);
         this._edgesMap.set(this._currentEdgeId, e);
         this._edgesIdMap.set(e, this._currentEdgeId);
         return this._currentEdgeId++;
@@ -56,6 +56,12 @@ export class GraphImpl implements Graph {
 
     public hasVertex(id: number): boolean {
         return this._verticesMap.has(id);
+    }
+
+    public clear(): void {
+        this._verticesMap.clear();
+        this._edgesMap.clear();
+        this._edgesIdMap = new WeakMap();
     }
 
     private deleteEdgeOfMapsById(id: number) {

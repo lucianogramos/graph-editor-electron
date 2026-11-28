@@ -6,6 +6,7 @@ import * as Graphics from '../graphics/graphics-gateway';
 import { Canvas } from '../graphics/interface/canvas.interface';
 import { Layer } from '../graphics/interface/layer.interface';
 import { onChangeTheme } from '../theme';
+import { VertexData } from '../../types/ipc';
 
 export class GraphManager {
     private canvas: Canvas;
@@ -112,7 +113,11 @@ export class GraphManager {
         const label = this.nextVertexNumber.toString();
         this.nextVertexNumber++;
 
-        const newVertex = new Vertex(x, y, backendId, this.layer, label);
+        return this.createVertex(backendId, label, x, y);
+    }
+
+    private createVertex(id: number, label: string, x: number, y: number): Vertex {
+        const newVertex = new Vertex(x, y, id, this.layer, label);
         
         newVertex.setDraggable(this.activeTool === 'select');
         
@@ -122,7 +127,7 @@ export class GraphManager {
 
         this.vertices.push(newVertex);
         this.layer.batchDraw();
-        
+
         return newVertex;
     }
 
@@ -203,12 +208,16 @@ export class GraphManager {
         let backendEdgeId = Date.now();
         
         try {
-            const res = await window.api.addEdge(source.getId(), target.getId(), weight, this.edgeDirected);
+            const res = await window.api.addEdge(source.getId(), target.getId(), weight, this.edgeWeighted, this.edgeDirected);
             backendEdgeId = res;
         } catch (error) {
             console.error("Erro ao registar aresta no backend:", error);
         }
 
+        return this.createEdge(backendEdgeId, source, target, this.edgeWeighted, weight, this.edgeDirected);
+    }
+
+    private createEdge(id: number, source: Vertex, target: Vertex, weighted: boolean, weight: number, directed: boolean): Edge {
         const minV = Math.min(source.getId(), target.getId());
         const maxV = Math.max(source.getId(), target.getId());
         const existingPairEdges = this.edges.filter(
@@ -225,13 +234,13 @@ export class GraphManager {
             source.getY(),
             target.getX(),
             target.getY(),
-            this.edgeWeighted,
-            this.edgeDirected,
+            weighted,
+            directed,
             weight,
             initialParallelIndex,
             initialForceInvert,
             this.layer,
-            backendEdgeId
+            id
         );
 
         newEdge.onClick(() => {
@@ -350,6 +359,17 @@ export class GraphManager {
         this.isEdgeCreationActive = false;
         this.firstSelectedVertex = null;
         this.cleanupSemiEdge();
+    }
+
+    public load(data: VertexData[]): void {
+        for (const vertexData of data) {
+            this.createVertex(vertexData.id, vertexData.label, vertexData.x, vertexData.y);
+        }
+        for (const vertexData of data) {
+            for (const [eId, vId, weight, weighted, directed] of vertexData.adjacencyList) {
+                // this.createEdge(eId, vertexData.id, vId, weighted, weight, directed);
+            }
+        }
     }
 
     public getVertices(): Vertex[] {
