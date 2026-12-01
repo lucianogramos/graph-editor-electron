@@ -36,4 +36,6 @@ export interface Api {
     removeVertex: (id: number) => Promise<boolean>;
     addEdge: (uId: number, vId: number, weight: number, weighted: boolean, directed: boolean) => Promise<number>;
     removeEdge: (id: number) => Promise<boolean>;
+    runBfs: (startVertexId: number) => Promise<number[]>;
 }
+

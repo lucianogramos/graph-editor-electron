@@ -14,5 +14,6 @@ export const IPC_CHANNELS = {
     ADD_VERTEX: createChannel('add-vertex'),
     REMOVER_VERTEX: createChannel('remove-vertex'),
     ADD_EDGE: createChannel('add-edge'),
-    REMOVE_EDGE: createChannel('remove-edge')
+    REMOVE_EDGE: createChannel('remove-edge'),
+    RUN_BFS: createChannel('run-bfs')
 } as const;

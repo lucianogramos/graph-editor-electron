@@ -44,12 +44,15 @@ export class Vertex {
     }
 
     private bindEvents(): void {
-        this.circleShape.on('click', () => {
+        const handleClick = () => {
             const now = Date.now();
             if (now - this.lastClickTime < 150) return;
             this.lastClickTime = now;
             this.dispatchEvent('CLICK', { vertex: this });
-        });
+        };
+
+        this.circleShape.on('click', handleClick);
+        this.textShape.on('click', handleClick);
 
         this.circleShape.on('dblclick', () => {
             this.dispatchEvent('DBLCLICK', { vertex: this });
@@ -209,5 +212,16 @@ export class Vertex {
         this.textShape.setFontStyle('bold');
         this.textShape.setTextAlign('center');
         this.textShape.setWidth(30);
+    }
+
+    public highlight(active: boolean): void {
+        if (active) {
+            this.circleShape.setFill('#3b82f6');
+            this.circleShape.setBorderColor('#1d4ed8');
+            this.textShape.setFill('#ffffff');
+        } else {
+            this.updateStyle();
+        }
+        this.layer.batchDraw();
     }
 }

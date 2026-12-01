@@ -5,6 +5,7 @@ import { Themes } from './components/themes/types';
 import { themeService } from './components/themes/theme-gateway';
 import { createGraph } from './components/graph/graph-gateway';
 import { fileService } from './components/files/file-gateway';
+import { BfsAlgorithm } from './components/graph/algorithm/bfs-algorithm';
 
 const appWindow = new AppWindow();
 const graph = createGraph();
@@ -200,4 +201,11 @@ ipcMain.handle(IPC_CHANNELS.ADD_EDGE, (_, uId: number, vId: number, weight: numb
 
 ipcMain.handle(IPC_CHANNELS.REMOVE_EDGE, (_, id: number) => {
     return graph.disconnectVertices(id);
+});
+
+// Algorithms
+
+ipcMain.handle(IPC_CHANNELS.RUN_BFS, (_, startVertexId: number) => {
+    const bfs = new BfsAlgorithm(graph, startVertexId);
+    return bfs.run();
 });

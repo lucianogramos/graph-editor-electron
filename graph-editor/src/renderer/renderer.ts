@@ -8,13 +8,14 @@ import { Modal } from "./modal";
 await updateTheme();
 titleBarInit();
 
-new Modal({
+/* new Modal({
     container: document.getElementById('root')!,
     width: 500,
     height: 300,
     title: 'Teste',
     text: 'Opção'
-});
+})
+*/
 
 const editorElem = document.getElementById("editor") as HTMLDivElement;
 const weightValueInput = document.getElementById('edge-weight-input') as HTMLInputElement;
@@ -208,3 +209,24 @@ toolManager.onToolChange((tool: ToolType) => {
 });
 
 toolManager.setTool('vertex');
+
+const bfsButton = document.getElementById('bfs-algorithm-button') as HTMLButtonElement;
+
+if (bfsButton) {
+    bfsButton.addEventListener('click', () => {
+        if (graphManager.size() === 0) {
+            alert('Adicione pelo menos um vértice ao grafo antes de executar a BFS.');
+            return;
+        }
+
+        graphManager.resetHighlights();
+        toolManager.setTool('select');
+
+        graphManager.waitForVertexSelection(async (startVertex) => {
+            const visitedIds = await window.api.runBfs(startVertex.getId());
+            const visitedLabels = await graphManager.animateVisitedVertices(visitedIds, 600);
+            
+            alert(`Ordem de visitação (BFS): ${visitedLabels.join(' → ')}`);
+        });
+    });
+}

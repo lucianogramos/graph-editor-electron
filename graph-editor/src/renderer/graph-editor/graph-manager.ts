@@ -30,6 +30,8 @@ export class GraphManager {
 
     private vertexObservers: Map<number, (type: string, eventData: { vertex: Vertex; x?: number; y?: number }) => void> = new Map();
 
+    private onVertexPickCallback: ((vertex: Vertex) => void) | null = null;
+
     constructor(
         containerId: string, 
         width: number, 
@@ -160,6 +162,13 @@ export class GraphManager {
     }
 
     private handleVertexClick(vertex: Vertex): void {
+        if (this.onVertexPickCallback) {
+            const callback = this.onVertexPickCallback;
+            this.onVertexPickCallback = null;
+            callback(vertex);
+            return;
+        }
+
         if (this.activeTool === 'eraser') {
             this.removeVertex(vertex);
             return;
@@ -389,6 +398,33 @@ export class GraphManager {
 
     private clear() {
         // Remover todos os vértices e arestas
+    }
+
+    public waitForVertexSelection(callback: (vertex: Vertex) => void): void {
+        this.disableEdgeCreation();
+        this.onVertexPickCallback = callback;
+    }
+
+    public resetHighlights(): void {
+        for (const [_, v] of this.vertices) {
+            v.highlight(false);
+        }
+    }
+
+    public async animateVisitedVertices(vertexIds: number[], delayMs: number = 600): Promise<string[]> {
+        this.resetHighlights();
+        const visitedLabels: string[] = [];
+
+        for (const id of vertexIds) {
+            const vertex = this.vertices.get(id);
+            if (vertex) {
+                vertex.highlight(true);
+                visitedLabels.push(vertex.getLabel());
+                await new Promise(resolve => setTimeout(resolve, delayMs));
+            }
+        }
+
+        return visitedLabels;
     }
 
 }

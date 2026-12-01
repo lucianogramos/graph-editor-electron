@@ -38,6 +38,11 @@ export async function titleBarInit() {
 
     document.querySelectorAll('.title-bar-dropdown-menu').forEach((menu) => {
         menu.addEventListener('click', (e) => {
+            const target = e.target as HTMLElement;
+            if (target.closest('.title-bar-dropdown-menu-option')) {
+                menu.classList.remove('flex');
+                currentDropdownMenuOpen = null;
+            }
             e.stopPropagation();
         });
     });
