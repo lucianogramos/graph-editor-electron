@@ -230,3 +230,24 @@ if (bfsButton) {
         });
     });
 }
+
+const dfsButton = document.getElementById('dfs-algorithm-button') as HTMLButtonElement;
+
+if (dfsButton) {
+    dfsButton.addEventListener('click', () => {
+        if (graphManager.size() === 0) {
+            alert('Adicione pelo menos um vértice ao grafo antes de executar a DFS.');
+            return;
+        }
+
+        graphManager.resetHighlights();
+        toolManager.setTool('select');
+
+        graphManager.waitForVertexSelection(async (startVertex) => {
+            const visitedIds = await window.api.runDfs(startVertex.getId());
+            const visitedLabels = await graphManager.animateVisitedVertices(visitedIds, 600);
+            
+            alert(`Ordem de visitação (DFS): ${visitedLabels.join(' → ')}`);
+        });
+    });
+}

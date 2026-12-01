@@ -13,7 +13,8 @@ const api: Api = {
     removeVertex: (id) => ipcRenderer.invoke(IPC_CHANNELS.REMOVER_VERTEX, id),
     addEdge: (uId, vId, weight, weighted, directed) => ipcRenderer.invoke(IPC_CHANNELS.ADD_EDGE, uId, vId, weight, weighted, directed),
     removeEdge: (id) => ipcRenderer.invoke(IPC_CHANNELS.REMOVE_EDGE, id),
-    runBfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_BFS, startVertexId)
+    runBfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_BFS, startVertexId),
+    runDfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_DFS, startVertexId)
 };
 
 contextBridge.exposeInMainWorld('api', api);
