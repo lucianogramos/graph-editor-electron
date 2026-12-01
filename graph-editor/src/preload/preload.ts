@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { Api, ThemeColors, Themes } from '../types/ipc';
+import { Api } from '../types/ipc';
 import { IPC_CHANNELS } from '../shared/channels';
 
 const api: Api = {
@@ -15,6 +15,8 @@ const api: Api = {
     removeEdge: (id) => ipcRenderer.invoke(IPC_CHANNELS.REMOVE_EDGE, id),
     runBfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_BFS, startVertexId),
     runDfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_DFS, startVertexId),
+    runDijkstra: (sourceVertexId, targetVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_DIJKSTRA, sourceVertexId, targetVertexId),
+    runKruskal: () => ipcRenderer.invoke(IPC_CHANNELS.RUN_KRUSKAL),
     runPrim: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_PRIM, startVertexId)
 };
 

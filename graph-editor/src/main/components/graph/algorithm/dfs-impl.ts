@@ -3,7 +3,7 @@ import { Algorithm } from "./algorithm.interface";
 
 export class DfsAlgorithm implements Algorithm<number[]> {
     private readonly _graph: Graph;
-    private readonly _startVertexId: number;
+    private _startVertexId: number;
 
     public constructor(graph: Graph, startVertexId: number) {
         this._graph = graph;
@@ -46,5 +46,9 @@ export class DfsAlgorithm implements Algorithm<number[]> {
         }
 
         return visitOrder;
+    }
+
+    public setStartVertexId(id: number) {
+        this._startVertexId = id;
     }
 }

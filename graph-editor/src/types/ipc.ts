@@ -25,6 +25,15 @@ export interface SaveFileError {
     message?: string;
 }
 
+export interface DijkstraResult {
+    path: number[];
+    totalCost: number;
+}
+
+export interface KruskalResult {
+    edges: [number, number, number][]; // [0]: edgeId, [1]: vertexId1, [2]: vertexId2
+}
+
 export interface Api {
     quit: () => void;
     openGraph: () => Promise<{ canceled: boolean, message?: string, data?: VertexData[] }>
@@ -38,6 +47,8 @@ export interface Api {
     removeEdge: (id: number) => Promise<boolean>;
     runBfs: (startVertexId: number) => Promise<number[]>;
     runDfs: (startVertexId: number) => Promise<number[]>;
+    runDijkstra: (sourceVertexId: number, targetVertexId: number) => Promise<DijkstraResult>;
+    runKruskal: () => Promise<KruskalResult>;
     runPrim: (startVertexId: number) => Promise<PrimResult>;
 }
 

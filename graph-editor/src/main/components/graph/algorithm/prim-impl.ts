@@ -15,7 +15,7 @@ export interface PrimResult {
 
 export class PrimAlgorithm implements Algorithm<PrimResult> {
     private readonly _graph: Graph;
-    private readonly _startVertexId: number;
+    private _startVertexId: number;
 
     public constructor(graph: Graph, startVertexId: number) {
         this._graph = graph;
@@ -73,5 +73,9 @@ export class PrimAlgorithm implements Algorithm<PrimResult> {
             mstEdges,
             totalWeight
         };
+    }
+    
+    public setStartVertexId(id: number) {
+        this._startVertexId = id;
     }
 }

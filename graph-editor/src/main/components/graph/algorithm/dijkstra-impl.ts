@@ -3,7 +3,7 @@ import type { Algorithm } from "./algorithm.interface";
 import type { Graph } from "../graph.interface";
 import type { Edge } from "../edge.interface";
 
-export interface DijkstraResult {
+interface DijkstraResult {
     path: number[];
     totalCost: number;
 }
@@ -11,11 +11,11 @@ export interface DijkstraResult {
 export class DijkstraImpl implements Algorithm<DijkstraResult> {
     constructor(
         private readonly graph: Graph,
-        private readonly sourceId: number,
-        private readonly targetId: number
+        private sourceId: number,
+        private targetId: number
     ) {}
 
-    run = (): DijkstraResult => {
+    public run(): DijkstraResult {
         const vertices = this.graph.getVertices();
 
         const distances = new Map<number, number>();
@@ -138,4 +138,12 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
             totalCost
         };
     };
+
+    public setSourceId(sourceId: number): void {
+        this.sourceId = sourceId;
+    }
+
+    public setTargetId(targetId: number): void {
+        this.targetId = targetId;
+    }
 }

@@ -3,7 +3,7 @@ import { Vertex } from "../vertex.interface";
 import { Algorithm } from "./algorithm.interface";
 
 interface KruskalResult {
-    edges: [number, Vertex, Vertex][];
+    edges: [number, number, number][];
 }
 
 export class Kruskal implements Algorithm<KruskalResult> {
@@ -17,14 +17,14 @@ export class Kruskal implements Algorithm<KruskalResult> {
     public run(): KruskalResult {
         this.init();
 
-        const edges: [number, Vertex, Vertex][] = [];
+        const edges: [number, number, number][] = [];
         const n = this._graph.getVertices().length;
 
         for (const e of this._edges) {
             const a = e[1];
             const b = e[2];
             if (this.union(a.id, b.id)) {
-                edges.push([e[0], e[1], e[2]]);
+                edges.push([e[0], e[1].id, e[2].id]);
                 if (edges.length === n - 1) break;
             }
         }
