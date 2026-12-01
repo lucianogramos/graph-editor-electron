@@ -12,6 +12,7 @@ export class Edge {
     private weightTextBg?: CircleShape;
     private weightText?: Text;
     private clickCallback?: () => void;
+    private isHighlighted: boolean = false;
 
     constructor(
         private sourceId: number,
@@ -26,7 +27,7 @@ export class Edge {
         private parallelIndex: number = 0,
         private forceInvertCurve: boolean = false,
         private layer: Layer,
-        private id: number = Date.now()
+        private id: number = Date.now(),
     ) {
         const points = this.calculatePoints(this.x1, this.y1, this.x2, this.y2);
         
@@ -201,15 +202,39 @@ export class Edge {
     }
 
     public updateStyle() {
+        if (this.isHighlighted) {
+            this.applyHighlightStyle();
+            return;
+        }
         const colors = getCurrentThemeColors();
         this.lineShape.setFill(colors.edgeColor);
-        this.lineShape.setBorderColor(colors.edgeBorderColor)
+        this.lineShape.setBorderColor(colors.edgeBorderColor);
         if (this.arrowHead) {
             this.arrowHead.setFill(colors.edgeColor);
             this.arrowHead.setBorderColor(colors.edgeBorderColor);
         }
         this.weightText?.setFill(colors.edgeWeightColor);
         this.weightTextBg?.setFill(colors.edgeWeightBgColor);
+    }
+
+    private applyHighlightStyle(): void {
+        const highlightColor = '#3b82f6'; 
+        this.lineShape.setFill(highlightColor);
+        this.lineShape.setBorderColor(highlightColor);
+        if (this.arrowHead) {
+            this.arrowHead.setFill(highlightColor);
+            this.arrowHead.setBorderColor(highlightColor);
+        }
+    }
+
+    public highlight(active: boolean): void {
+        this.isHighlighted = active;
+        if (active) {
+            this.applyHighlightStyle();
+        } else {
+            this.updateStyle();
+        }
+        this.layer.batchDraw();
     }
 
     public isConnectedTo(vertexId: number): boolean {

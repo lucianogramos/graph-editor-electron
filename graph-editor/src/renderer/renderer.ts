@@ -251,3 +251,24 @@ if (dfsButton) {
         });
     });
 }
+
+const primButton = document.getElementById('prim-algorithm-button') as HTMLButtonElement;
+
+if (primButton) {
+    primButton.addEventListener('click', () => {
+        if (graphManager.size() === 0) {
+            alert('Adicione pelo menos um vértice ao grafo antes de executar o Prim.');
+            return;
+        }
+
+        graphManager.resetHighlights();
+        toolManager.setTool('select');
+
+        graphManager.waitForVertexSelection(async (startVertex) => {
+            const result = await window.api.runPrim(startVertex.getId());
+            const visitedLabels = await graphManager.animatePrim(result, 600);
+            
+            alert(`MST (Prim) - Custo total: ${result.totalWeight}\nOrdem de inclusão: ${visitedLabels.join(' → ')}`);
+        });
+    });
+}

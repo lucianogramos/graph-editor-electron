@@ -38,5 +38,11 @@ export interface Api {
     removeEdge: (id: number) => Promise<boolean>;
     runBfs: (startVertexId: number) => Promise<number[]>;
     runDfs: (startVertexId: number) => Promise<number[]>;
+    runPrim: (startVertexId: number) => Promise<PrimResult>;
 }
 
+export interface PrimResult {
+    visitedOrder: number[];
+    mstEdges: { u: number; v: number; weight: number }[];
+    totalWeight: number;
+}

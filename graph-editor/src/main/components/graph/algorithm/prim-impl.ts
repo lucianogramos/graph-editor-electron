@@ -1,0 +1,77 @@
+import { Graph } from "../graph.interface";
+import { Algorithm } from "./algorithm.interface";
+
+export interface PrimEdgeResult {
+    u: number;
+    v: number;
+    weight: number;
+}
+
+export interface PrimResult {
+    visitedOrder: number[];
+    mstEdges: PrimEdgeResult[];
+    totalWeight: number;
+}
+
+export class PrimAlgorithm implements Algorithm<PrimResult> {
+    private readonly _graph: Graph;
+    private readonly _startVertexId: number;
+
+    public constructor(graph: Graph, startVertexId: number) {
+        this._graph = graph;
+        this._startVertexId = startVertexId;
+    }
+
+    public run(): PrimResult {
+        const startVertex = this._graph.getVertex(this._startVertexId);
+        if (!startVertex) {
+            return { visitedOrder: [], mstEdges: [], totalWeight: 0 };
+        }
+
+        const visited = new Set<number>([startVertex.id]);
+        const visitedOrder: number[] = [startVertex.id];
+        const mstEdges: PrimEdgeResult[] = [];
+        let totalWeight = 0;
+
+        const candidateEdges: PrimEdgeResult[] = [];
+
+        const pushEdgesFrom = (vertexId: number) => {
+            const vertex = this._graph.getVertex(vertexId);
+            if (!vertex) return;
+
+            for (const [neighbor, weight] of vertex.getAdjacencyList()) {
+                if (!visited.has(neighbor.id)) {
+                    candidateEdges.push({
+                        u: vertexId,
+                        v: neighbor.id,
+                        weight
+                    });
+                }
+            }
+        };
+
+        pushEdgesFrom(startVertex.id);
+
+        while (candidateEdges.length > 0 && visited.size < this._graph.size()) {
+            candidateEdges.sort((a, b) => a.weight - b.weight || a.v - b.v);
+            const lightestEdge = candidateEdges.shift()!;
+
+            if (visited.has(lightestEdge.v)) {
+                continue;
+            }
+
+            visited.add(lightestEdge.v);
+            visitedOrder.push(lightestEdge.v);
+            mstEdges.push(lightestEdge);
+            totalWeight += lightestEdge.weight;
+
+            pushEdgesFrom(lightestEdge.v);
+        }
+
+        return {
+            visitedOrder,
+            mstEdges,
+            totalWeight
+        };
+    }
+}

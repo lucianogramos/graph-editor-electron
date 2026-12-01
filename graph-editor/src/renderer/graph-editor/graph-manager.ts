@@ -6,7 +6,8 @@ import * as Graphics from '../graphics/graphics-gateway';
 import { Canvas } from '../graphics/interface/canvas.interface';
 import { Layer } from '../graphics/interface/layer.interface';
 import { onChangeTheme } from '../theme';
-import { VertexData } from '../../types/ipc';
+import { VertexData, PrimResult } from '../../types/ipc';
+
 
 export class GraphManager {
     private canvas: Canvas;
@@ -409,6 +410,48 @@ export class GraphManager {
         for (const [_, v] of this.vertices) {
             v.highlight(false);
         }
+        for (const e of this.edges) {
+            e.highlight(false);
+        }
+    }
+
+    public async animatePrim(result: PrimResult, delayMs: number = 600): Promise<string[]> {
+        this.resetHighlights();
+        const visitedLabels: string[] = [];
+
+        if (result.visitedOrder.length === 0) {
+            return visitedLabels;
+        }
+
+        const startId = result.visitedOrder[0];
+        const startVertex = this.vertices.get(startId);
+        if (startVertex) {
+            startVertex.highlight(true);
+            visitedLabels.push(startVertex.getLabel());
+            await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
+
+        for (const mstEdge of result.mstEdges) {
+            const visualEdge = this.edges.find(e =>
+                e.getWeight() === mstEdge.weight &&
+                ((e.getSourceId() === mstEdge.u && e.getTargetId() === mstEdge.v) ||
+                 (!e.isDirected() && e.getSourceId() === mstEdge.v && e.getTargetId() === mstEdge.u))
+            );
+
+            if (visualEdge) {
+                visualEdge.highlight(true);
+            }
+
+            const targetVertex = this.vertices.get(mstEdge.v);
+            if (targetVertex) {
+                targetVertex.highlight(true);
+                visitedLabels.push(targetVertex.getLabel());
+            }
+
+            await new Promise(resolve => setTimeout(resolve, delayMs));
+        }
+
+        return visitedLabels;
     }
 
     public async animateVisitedVertices(vertexIds: number[], delayMs: number = 600): Promise<string[]> {

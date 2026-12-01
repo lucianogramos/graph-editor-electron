@@ -16,5 +16,6 @@ export const IPC_CHANNELS = {
     ADD_EDGE: createChannel('add-edge'),
     REMOVE_EDGE: createChannel('remove-edge'),
     RUN_BFS: createChannel('run-bfs'),
-    RUN_DFS: createChannel('run-dfs')
+    RUN_DFS: createChannel('run-dfs'),
+    RUN_PRIM: createChannel('run-prim')
 } as const;
