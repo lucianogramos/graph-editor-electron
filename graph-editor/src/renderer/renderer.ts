@@ -3,9 +3,18 @@ import { GraphManager } from "./graph-editor/graph-manager";
 import { ToolManager, ToolType } from "./graph-editor/tool-manager";
 import { updateTheme } from "./theme";
 import { MatrixViewer } from "./graph-editor/matrix-viewer";
+import { Modal } from "./modal";
 
 await updateTheme();
 titleBarInit();
+
+new Modal({
+    container: document.getElementById('root')!,
+    width: 500,
+    height: 300,
+    title: 'Teste',
+    text: 'Opção'
+});
 
 const editorElem = document.getElementById("editor") as HTMLDivElement;
 const weightValueInput = document.getElementById('edge-weight-input') as HTMLInputElement;
@@ -72,9 +81,13 @@ document.getElementById('open-graph-button')?.addEventListener('click', () => op
 document.getElementById('save-file-button')?.addEventListener('click', () => saveGraph());
 
 async function openGraph() {
+    if (graphManager.size() > 0) {
+        // Mostrar pequeno modal no centro da tela, perguntando para o usuario se ele quer salvar o grafo atual
+
+    }
     const data = await window.api.openGraph();
     if (data.canceled || data.data === undefined) {
-        // Mostrar pequeno modal na parte inferior direita da tela com mensagem de erro
+        // Mostrar toast na parte inferior direita da tela com mensagem de erro
         return;
     }
     graphManager.load(data.data);
@@ -93,10 +106,10 @@ async function saveGraph() {
     const response = await window.api.saveGraph(vertexRenderingData);
 
     if (!response.canceled) {
-        // Mostrar pequeno modal na parte inferior direita da tela com mensagem de sucesso
+        // Mostrar toast na parte inferior direita da tela com mensagem de sucesso
         return;
     }
-    // Mostrar pequeno modal na parte inferior direita da tela com a mensagem de erro
+    // Mostrar toast na parte inferior direita da tela com a mensagem de erro
 }
 
 toolManager.init();

@@ -383,7 +383,12 @@ export class GraphManager {
         return this.edges;
     }
 
+    public size(): number {
+        return this.vertices.size;
+    }
+
     private clear() {
         // Remover todos os vértices e arestas
     }
+
 }
