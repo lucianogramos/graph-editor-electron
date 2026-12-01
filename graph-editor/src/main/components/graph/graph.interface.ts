@@ -1,3 +1,4 @@
+import { Edge } from "./edge.interface";
 import { Vertex } from "./vertex.interface";
 
 export interface Graph {
@@ -8,6 +9,7 @@ export interface Graph {
     getVertex: (id: number) => Vertex | undefined;
     getVertices: () => Vertex[];
     hasVertex: (id: number) => boolean;
+    getEdges: () => Edge[];
     clear: () => void;
     size: () => number;
 }

@@ -11,14 +11,26 @@ export class GraphImpl implements Graph {
     private _edgesMap: Map<number, Edge> = new Map<number, Edge>();
     private _edgesIdMap: WeakMap<Edge, number> = new WeakMap<Edge, number>();
 
+    private idStack: number[] = [0];
+
     public createVertex(): number {
-        this._verticesMap.set(this._currentVertexId, new VertexImpl(this._currentVertexId));
+        const id = this.idStack.pop();
+        if (this.idStack.length === 0) {
+            this.idStack.push(id! + 1);
+        }
+        this._verticesMap.set(id!, new VertexImpl(id!));
         return this._currentVertexId++;
     }
 
     public removeVertex(id: number): boolean {
         const v = this.getVertex(id);
         if (v === undefined) return false;
+        
+        if (id + 1 === this.idStack[0])
+            this.idStack[0] = id;
+        else
+            this.idStack.push(id);
+        
         const edges = v.getIncidentEdges();
         for (const e of edges)
             this.deleteEdgeOfMapsByEdge(e);
@@ -32,7 +44,7 @@ export class GraphImpl implements Graph {
         if (u === undefined || v === undefined)
             return -1;
         
-        const e = new EdgeImpl(u, v, weight, weighted, directed);
+        const e = new EdgeImpl(this._currentEdgeId, u, v, weight, weighted, directed);
         this._edgesMap.set(this._currentEdgeId, e);
         this._edgesIdMap.set(e, this._currentEdgeId);
         return this._currentEdgeId++;
@@ -56,6 +68,10 @@ export class GraphImpl implements Graph {
 
     public hasVertex(id: number): boolean {
         return this._verticesMap.has(id);
+    }
+
+    public getEdges(): Edge[] {
+        return Array.from(this._edgesMap.values());
     }
 
     public clear(): void {

@@ -1,0 +1,77 @@
+import { Graph } from "../graph.interface";
+import { Vertex } from "../vertex.interface";
+import { Algorithm } from "./algorithm.interface";
+
+interface KruskalResult {
+    edges: [number, Vertex, Vertex][];
+}
+
+export class Kruskal implements Algorithm<KruskalResult> {
+    private _parent: Vertex[] = [];
+    private _size: number[] = [];
+
+    private _edges: [number, Vertex, Vertex, number][] = [];
+
+    public constructor(private _graph: Graph) {}
+
+    public run(): KruskalResult {
+        this.init();
+
+        const edges: [number, Vertex, Vertex][] = [];
+        const n = this._graph.getVertices().length;
+
+        for (const e of this._edges) {
+            const a = e[1];
+            const b = e[2];
+            if (this.union(a.id, b.id)) {
+                edges.push([e[0], e[1], e[2]]);
+                if (edges.length === n - 1) break;
+            }
+        }
+
+        return {
+            edges: edges
+        };
+    }
+
+    private init(): void {
+        for (const v of this._graph.getVertices()) {
+            this.makeSet(v);
+        }
+
+        this._edges.length = 0;
+
+        for (const e of this._graph.getEdges()) {
+            if (e.directed || !e.weighted) continue;
+            this._edges.push([e.id, e.u, e.v, e.weight]);
+        }
+
+        this._edges.sort((a, b) => a[3] - b[3]);
+    }
+
+    private makeSet(v: Vertex) {
+        this._parent[v.id] = v;
+        this._size[v.id] = 1;
+    }
+
+    private find(u: number): Vertex {
+        return this._parent[u] = u === this._parent[u].id ? this._parent[u] : this.find(this._parent[u].id);
+    }
+
+    private union(a: number, b: number): boolean {
+        let u = this.find(a);
+        let v = this.find(b);
+        if (u.id === v.id) return false;
+
+        if (this._size[u.id] < this._size[v.id]) {
+            const t = u;
+            u = v;
+            v = t;
+        }
+
+        this._parent[v.id] = u;
+        this._size[u.id] += this._size[v.id];
+        return true;
+    }
+    
+}
