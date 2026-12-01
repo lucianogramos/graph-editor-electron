@@ -5,7 +5,7 @@ import { Themes } from './components/themes/types';
 import { themeService } from './components/themes/theme-gateway';
 import { createGraph } from './components/graph/graph-gateway';
 import { fileService } from './components/files/file-gateway';
-import { BfsAlgorithm } from './components/graph/algorithm/bfs-algorithm';
+import { BfsAlgorithm } from './components/graph/algorithm/bfs-impl';
 
 const appWindow = new AppWindow();
 const graph = createGraph();
