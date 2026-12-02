@@ -1,3 +1,8 @@
+import { BfsImpl } from "./algorithm/bfs-impl";
+import { DfsImpl } from "./algorithm/dfs-impl";
+import { DijkstraImpl, DijkstraResult } from "./algorithm/dijkstra-impl";
+import { KruskalImpl, KruskalResult } from "./algorithm/kruskal-impl";
+import { PrimImpl, PrimResult } from "./algorithm/prim-impl";
 import { EdgeImpl } from "./edge-impl";
 import { Edge } from "./edge.interface";
 import { Graph } from "./graph.interface";
@@ -78,10 +83,33 @@ export class GraphImpl implements Graph {
         this._verticesMap.clear();
         this._edgesMap.clear();
         this._edgesIdMap = new WeakMap();
+        this._currentVertexId = 0;
+        this._currentEdgeId = 0;
+        this.idStack = [0];
     }
 
     public size(): number {
         return this._verticesMap.size;
+    }
+
+    public dfs(sourceId: number) {
+        return new DfsImpl(this, sourceId).run();
+    }
+
+    public bfs(sourceId: number) {
+        return new BfsImpl(this, sourceId).run();
+    }
+
+    public dijkstra(sourceId: number, targetId: number): DijkstraResult {
+        return new DijkstraImpl(this, sourceId, targetId).run();
+    }
+
+    public kruskal(): KruskalResult {
+        return new KruskalImpl(this).run();
+    }
+
+    public prim(sourceId: number): PrimResult {
+        return new PrimImpl(this, sourceId).run();
     }
 
     private deleteEdgeOfMapsById(id: number) {

@@ -1,7 +1,8 @@
 import { Graph } from "../graph.interface";
 import { Algorithm } from "./algorithm.interface";
+import { TraversalResult } from "./bfs-impl";
 
-export class DfsAlgorithm implements Algorithm<number[]> {
+export class DfsImpl implements Algorithm<TraversalResult> {
     private readonly _graph: Graph;
     private _startVertexId: number;
 
@@ -10,18 +11,19 @@ export class DfsAlgorithm implements Algorithm<number[]> {
         this._startVertexId = startVertexId;
     }
 
-    public run(): number[] {
+    public run(): TraversalResult {
         const startVertex = this._graph.getVertex(this._startVertexId);
         if (!startVertex) {
-            return [];
+            return { visitedOrder: [], edgeIds: [] };
         }
 
         const visited = new Set<number>();
-        const stack: number[] = [startVertex.id];
+        const stack: [number, number | null][] = [[startVertex.id, null]];
         const visitOrder: number[] = [];
+        const edgeIds: number[] = [];
 
         while (stack.length > 0) {
-            const currentId = stack.pop()!;
+            const [currentId, edgeId] = stack.pop()!;
 
             if (visited.has(currentId)) {
                 continue;
@@ -29,23 +31,24 @@ export class DfsAlgorithm implements Algorithm<number[]> {
 
             visited.add(currentId);
             visitOrder.push(currentId);
+            if (edgeId !== null) edgeIds.push(edgeId);
 
             const currentVertex = this._graph.getVertex(currentId);
             if (!currentVertex) continue;
 
             const neighbors = currentVertex
-                .getAdjacencyList()
-                .map(([neighbor]) => neighbor.id)
+                .getAdjacencyEdges()
+                .map(([neighbor, edge]) => [neighbor.id, edge.id] as [number, number])
                 .reverse();
 
-            for (const neighbor of neighbors) {
+            for (const [neighbor, traversedEdgeId] of neighbors) {
                 if (!visited.has(neighbor)) {
-                    stack.push(neighbor);
+                    stack.push([neighbor, traversedEdgeId]);
                 }
             }
         }
 
-        return visitOrder;
+        return { visitedOrder: visitOrder, edgeIds };
     }
 
     public setStartVertexId(id: number) {

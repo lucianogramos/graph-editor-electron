@@ -5,9 +5,6 @@ import { Themes } from './components/themes/types';
 import { themeService } from './components/themes/theme-gateway';
 import { createGraph } from './components/graph/graph-gateway';
 import { fileService } from './components/files/file-gateway';
-import { BfsAlgorithm } from './components/graph/algorithm/bfs-impl';
-import { DfsAlgorithm } from './components/graph/algorithm/dfs-impl';
-import { PrimAlgorithm } from './components/graph/algorithm/prim-impl';
 
 const appWindow = new AppWindow();
 const graph = createGraph();
@@ -193,6 +190,10 @@ ipcMain.handle(IPC_CHANNELS.ADD_VERTEX, (_) => {
     return graph.createVertex();
 });
 
+ipcMain.handle(IPC_CHANNELS.CLEAR_GRAPH, () => {
+    graph.clear();
+});
+
 ipcMain.handle(IPC_CHANNELS.REMOVER_VERTEX, (_, id: number) => {
     return graph.removeVertex(id);
 });
@@ -207,17 +208,22 @@ ipcMain.handle(IPC_CHANNELS.REMOVE_EDGE, (_, id: number) => {
 
 // Algorithms
 
-ipcMain.handle(IPC_CHANNELS.RUN_BFS, (_, startVertexId: number) => {
-    const bfs = new BfsAlgorithm(graph, startVertexId);
-    return bfs.run();
+ipcMain.handle(IPC_CHANNELS.RUN_BFS, (_, sourceVertexId: number) => {
+    return graph.bfs(sourceVertexId);
 });
 
-ipcMain.handle(IPC_CHANNELS.RUN_DFS, (_, startVertexId: number) => {
-    const dfs = new DfsAlgorithm(graph, startVertexId);
-    return dfs.run();
+ipcMain.handle(IPC_CHANNELS.RUN_DFS, (_, sourceVertexId: number) => {
+    return graph.dfs(sourceVertexId);
 });
 
-ipcMain.handle(IPC_CHANNELS.RUN_PRIM, (_, startVertexId: number) => {
-    const prim = new PrimAlgorithm(graph, startVertexId);
-    return prim.run();
+ipcMain.handle(IPC_CHANNELS.RUN_DIJKSTRA, (_, sourceVertexId: number, targetVertexId: number) => {
+    return graph.dijkstra(sourceVertexId, targetVertexId);
+});
+
+ipcMain.handle(IPC_CHANNELS.RUN_KRUSKAL, () => {
+    return graph.kruskal();
+});
+
+ipcMain.handle(IPC_CHANNELS.RUN_PRIM, (_, sourceVertexId: number) => {
+    return graph.prim(sourceVertexId);
 });

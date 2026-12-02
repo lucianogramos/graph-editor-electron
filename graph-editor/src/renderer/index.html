@@ -14,7 +14,7 @@
                     
                     <div id="file-menu" class="title-bar-dropdown-menu">
                         <div class="title-bar-dropdown-menu-section">
-                            <button class="title-bar-dropdown-menu-option">
+                            <button id="new-graph-button" class="title-bar-dropdown-menu-option">
                                 <span>Novo Grafo</span>
                                 <span class="title-bar-dropdown-menu-option-shortcut">CTRL + N</span>
                             </button>
@@ -55,8 +55,8 @@
                         <div class="title-bar-dropdown-menu-section">
                             <button id="dfs-algorithm-button" class="title-bar-dropdown-menu-option">DFS</button>
                             <button id="bfs-algorithm-button" class="title-bar-dropdown-menu-option">BFS</button>
-                            <button class="title-bar-dropdown-menu-option">Dijkstra</button>
-                            <button class="title-bar-dropdown-menu-option">Kruskal</button>
+                            <button id="dijkstra-algorithm-button" class="title-bar-dropdown-menu-option">Dijkstra</button>
+                            <button id="kruskal-algorithm-button" class="title-bar-dropdown-menu-option">Kruskal</button>
                             <button id="prim-algorithm-button" class="title-bar-dropdown-menu-option">Prim</button>
                         </div>
                     </div>
@@ -79,6 +79,7 @@
                             <button id="editor-tab" class="py-2 px-4 hover:bg-surface-4 rounded-tl-lg cursor-pointer" data-selected="true">Editor</button>
                             <button id="matrix-tab" class="py-2 px-4 hover:bg-surface-4 rounded-br-lg cursor-pointer">Matriz de Adjacência</button>
                         </div>
+                        <button id="clear-algorithm-highlights-button" class="hidden py-1 px-2 mt-1 bg-surface-2 dark:bg-surface-3 hover:bg-surface-4 rounded-lg text-xs cursor-pointer" title="Remover as cores do resultado do algoritmo">Limpar cores</button>
                         <button id="matrix-grid-toggle" class="hidden mt-1 w-7 h-7 items-center justify-center bg-surface-2 dark:bg-surface-3 hover:bg-surface-4 rounded-full cursor-pointer" title="Alternar linhas de grade" aria-label="Alternar linhas de grade" aria-pressed="true">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-4 h-4 self-center shrink-0"><path d="M3,11V3h8v8H3ZM3,21V13h8v8H3ZM13,11V3h8v8H13Zm0,10V13h8v8H13ZM5,9H9V5H5V9ZM15,9h4V5H15V9Zm0,10h4V15H15v4ZM5,19H9V15H5v4ZM15,9Zm0,6ZM9,15ZM9,9Z"/></svg>
                         </button>
@@ -99,9 +100,9 @@
                     </button>
                     <div class="absolute hidden flex-col right-9 top-[50%] translate-y-[-50%] border border-border-color rounded-lg bg-surface-1 peer-data-[selected=true]/edge:flex">
                         <button id="edge-directed-option" class="tool-option" data-value="directed"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="m415-155 121-257H52v-136h484L415-805l511 325-511 325Z"/></svg></button>
-                        <button id="edge-undirected-option" class="tool-option" data-value="undirected"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M154-412v-136h652v136H154Z"/></svg></button>
+                        <button id="edge-undirected-option" class="tool-option" data-value="undirected" data-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M154-412v-136h652v136H154Z"/></svg></button>
                         <button id="edge-weighted-option" class="tool-option" data-value="weighted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="m519-61-83-83 143-142-293-293-142 143-83-83 57-56-59-60 86-86-60-59 95-95 59 60 86-86 60 59 56-57 83 83-143 142 293 293 142-143 83 83-57 56 59 60-86 86 60 59-95 95-59-60-86 86-60-59-56 57Z"/></svg></button>
-                        <button id="edge-unweighted-option" class="tool-option" data-value="unweighted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M289.5-249.5Q217-342 217-480q0-141 72.5-232T480-803q118 0 190.5 92.5T743-480q0 138-72.5 230.5T480-157q-118 0-190.5-92.5ZM573-347.21q31-58.21 31-132.79 0-74.58-31-132.79Q542-671 480-671t-93 58.21Q356-554.58 356-480q0 74.58 31 132.79Q418-289 480-289t93-58.21Z"/></svg></button>
+                        <button id="edge-unweighted-option" class="tool-option" data-value="unweighted" data-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M289.5-249.5Q217-342 217-480q0-141 72.5-232T480-803q118 0 190.5 92.5T743-480q0 138-72.5 230.5T480-157q-118 0-190.5-92.5ZM573-347.21q31-58.21 31-132.79 0-74.58-31-132.79Q542-671 480-671t-93 58.21Q356-554.58 356-480q0 74.58 31 132.79Q418-289 480-289t93-58.21Z"/></svg></button>
                         <div id="edge-weight-container" class="hidden flex-col p-1">
                             <input type="number" id="edge-weight-input" value="0" class="w-12 border border-border-color rounded-md p-1 bg-surface-2 text-primary text-sm text-center" />
                         </div>

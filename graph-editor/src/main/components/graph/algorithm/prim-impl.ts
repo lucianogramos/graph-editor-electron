@@ -2,6 +2,7 @@ import { Graph } from "../graph.interface";
 import { Algorithm } from "./algorithm.interface";
 
 export interface PrimEdgeResult {
+    edgeId: number;
     u: number;
     v: number;
     weight: number;
@@ -13,7 +14,7 @@ export interface PrimResult {
     totalWeight: number;
 }
 
-export class PrimAlgorithm implements Algorithm<PrimResult> {
+export class PrimImpl implements Algorithm<PrimResult> {
     private readonly _graph: Graph;
     private _startVertexId: number;
 
@@ -39,12 +40,13 @@ export class PrimAlgorithm implements Algorithm<PrimResult> {
             const vertex = this._graph.getVertex(vertexId);
             if (!vertex) return;
 
-            for (const [neighbor, weight] of vertex.getAdjacencyList()) {
+            for (const [neighbor, edge] of vertex.getAdjacencyEdges()) {
                 if (!visited.has(neighbor.id)) {
                     candidateEdges.push({
+                        edgeId: edge.id,
                         u: vertexId,
                         v: neighbor.id,
-                        weight
+                        weight: edge.weight
                     });
                 }
             }

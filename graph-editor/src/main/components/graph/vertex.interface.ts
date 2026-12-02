@@ -8,6 +8,7 @@ export interface Vertex {
     removeEdgeUnidirectionally: (e: Edge) => void;
     removeAllEdgesIf: (predicate: (e: Edge) => boolean) => void;
     getAdjacencyList: () => [Vertex, number, boolean, boolean][];
+    getAdjacencyEdges: () => [Vertex, Edge][];
     getAdjacentVertices: () => Vertex[];
     getIncidentEdges: () => Edge[];
 }

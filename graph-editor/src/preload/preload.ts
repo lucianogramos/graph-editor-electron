@@ -9,15 +9,16 @@ const api: Api = {
     getTheme: () => ipcRenderer.invoke(IPC_CHANNELS.GET_THEME),
     getThemeColors: () => ipcRenderer.invoke(IPC_CHANNELS.GET_THEME_COLORS),
     changeTheme: (theme) => ipcRenderer.send(IPC_CHANNELS.CHANGE_THEME, theme),
+    clearGraph: () => ipcRenderer.invoke(IPC_CHANNELS.CLEAR_GRAPH),
     addVertex: () => ipcRenderer.invoke(IPC_CHANNELS.ADD_VERTEX),
     removeVertex: (id) => ipcRenderer.invoke(IPC_CHANNELS.REMOVER_VERTEX, id),
     addEdge: (uId, vId, weight, weighted, directed) => ipcRenderer.invoke(IPC_CHANNELS.ADD_EDGE, uId, vId, weight, weighted, directed),
     removeEdge: (id) => ipcRenderer.invoke(IPC_CHANNELS.REMOVE_EDGE, id),
-    runBfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_BFS, startVertexId),
-    runDfs: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_DFS, startVertexId),
+    runBfs: (sourceVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_BFS, sourceVertexId),
+    runDfs: (sourceVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_DFS, sourceVertexId),
     runDijkstra: (sourceVertexId, targetVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_DIJKSTRA, sourceVertexId, targetVertexId),
     runKruskal: () => ipcRenderer.invoke(IPC_CHANNELS.RUN_KRUSKAL),
-    runPrim: (startVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_PRIM, startVertexId)
+    runPrim: (sourceVertexId) => ipcRenderer.invoke(IPC_CHANNELS.RUN_PRIM, sourceVertexId)
 };
 
 contextBridge.exposeInMainWorld('api', api);

@@ -2,11 +2,11 @@ import { Graph } from "../graph.interface";
 import { Vertex } from "../vertex.interface";
 import { Algorithm } from "./algorithm.interface";
 
-interface KruskalResult {
+export interface KruskalResult {
     edges: [number, number, number][];
 }
 
-export class Kruskal implements Algorithm<KruskalResult> {
+export class KruskalImpl implements Algorithm<KruskalResult> {
     private _parent: Vertex[] = [];
     private _size: number[] = [];
 

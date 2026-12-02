@@ -62,9 +62,17 @@ export class Edge {
 
         if (this.weighted) {
             this.weightText = Graphics.createText(midPoint.x + 5, midPoint.y - 15, this.weight.toString(), 12);
-            this.weightTextBg = Graphics.createCircle(midPoint.x + 5, midPoint.y - 15, 10, 'black', 'black', 0);
             this.weightText.setTextAlign('center');
             this.weightText.setTextVerticalAlign('middle')
+            const textPosition = this.weightText.position;
+            this.weightTextBg = Graphics.createCircle(
+                textPosition.x + this.weightText.width / 2,
+                textPosition.y + this.weightText.height / 2,
+                10,
+                'black',
+                'black',
+                0
+            );
             this.layer.addShape(this.weightTextBg);
             this.layer.addShape(this.weightText);
         }
@@ -197,16 +205,28 @@ export class Edge {
 
         if (this.weightText) {
             this.weightText.setPosition({ x: midPoint.x + 5, y: midPoint.y - 15 });
-            this.weightTextBg?.setPosition({ x: midPoint.x + 5, y: midPoint.y - 15 })
+            this.updateWeightBackgroundPosition();
         }
     }
 
+    private updateWeightBackgroundPosition(): void {
+        if (!this.weightText || !this.weightTextBg) return;
+
+        const textPosition = this.weightText.position;
+        this.weightTextBg.setPosition(new Vector2(
+            textPosition.x + this.weightText.width / 2,
+            textPosition.y + this.weightText.height / 2
+        ));
+    }
+
     public updateStyle() {
+        const colors = getCurrentThemeColors();
         if (this.isHighlighted) {
             this.applyHighlightStyle();
+            this.weightText?.setFill(colors.edgeWeightColor);
+            this.weightTextBg?.setFill(colors.edgeWeightBgColor);
             return;
         }
-        const colors = getCurrentThemeColors();
         this.lineShape.setFill(colors.edgeColor);
         this.lineShape.setBorderColor(colors.edgeBorderColor);
         if (this.arrowHead) {
@@ -218,7 +238,9 @@ export class Edge {
     }
 
     private applyHighlightStyle(): void {
-        const highlightColor = '#3b82f6'; 
+        const highlightColor = getComputedStyle(document.documentElement)
+            .getPropertyValue('--accent-color')
+            .trim();
         this.lineShape.setFill(highlightColor);
         this.lineShape.setBorderColor(highlightColor);
         if (this.arrowHead) {

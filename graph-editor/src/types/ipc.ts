@@ -27,11 +27,23 @@ export interface SaveFileError {
 
 export interface DijkstraResult {
     path: number[];
+    edgeIds: number[];
     totalCost: number;
+}
+
+export interface TraversalResult {
+    visitedOrder: number[];
+    edgeIds: number[];
 }
 
 export interface KruskalResult {
     edges: [number, number, number][]; // [0]: edgeId, [1]: vertexId1, [2]: vertexId2
+}
+
+export interface PrimResult {
+    visitedOrder: number[];
+    mstEdges: { edgeId: number; u: number; v: number; weight: number }[];
+    totalWeight: number;
 }
 
 export interface Api {
@@ -41,19 +53,14 @@ export interface Api {
     getTheme: () => Promise<Themes>;
     getThemeColors: () => Promise<ThemeColors>;
     changeTheme: (theme: Themes) => void;
+    clearGraph: () => Promise<void>;
     addVertex: () => Promise<number>;
     removeVertex: (id: number) => Promise<boolean>;
     addEdge: (uId: number, vId: number, weight: number, weighted: boolean, directed: boolean) => Promise<number>;
     removeEdge: (id: number) => Promise<boolean>;
-    runBfs: (startVertexId: number) => Promise<number[]>;
-    runDfs: (startVertexId: number) => Promise<number[]>;
+    runBfs: (sourceVertexId: number) => Promise<TraversalResult>;
+    runDfs: (sourceVertexId: number) => Promise<TraversalResult>;
     runDijkstra: (sourceVertexId: number, targetVertexId: number) => Promise<DijkstraResult>;
     runKruskal: () => Promise<KruskalResult>;
-    runPrim: (startVertexId: number) => Promise<PrimResult>;
-}
-
-export interface PrimResult {
-    visitedOrder: number[];
-    mstEdges: { u: number; v: number; weight: number }[];
-    totalWeight: number;
+    runPrim: (sourceVertexId: number) => Promise<PrimResult>;
 }

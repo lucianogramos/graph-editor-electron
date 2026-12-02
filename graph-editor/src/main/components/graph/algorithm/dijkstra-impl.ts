@@ -3,8 +3,9 @@ import type { Algorithm } from "./algorithm.interface";
 import type { Graph } from "../graph.interface";
 import type { Edge } from "../edge.interface";
 
-interface DijkstraResult {
+export interface DijkstraResult {
     path: number[];
+    edgeIds: number[];
     totalCost: number;
 }
 
@@ -20,11 +21,12 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
 
         const distances = new Map<number, number>();
         const previous = new Map<number, number | null>();
+        const previousEdge = new Map<number, number>();
         const visited = new Set<number>();
 
         const adjacency = new Map<
             number,
-            { to: number; weight: number }[]
+            { to: number; weight: number; edgeId: number }[]
         >();
 
         // Initialize vertices
@@ -67,10 +69,10 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
                 throw new Error("Edge references an unknown vertex.");
             }
 
-            adjacency.get(uId)!.push({ to: vId, weight });
+            adjacency.get(uId)!.push({ to: vId, weight, edgeId: edge.id });
 
             if (!edge.directed) {
-                adjacency.get(vId)!.push({ to: uId, weight });
+                adjacency.get(vId)!.push({ to: uId, weight, edgeId: edge.id });
             }
         }
 
@@ -100,7 +102,7 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
             }
 
             // Relax adjacent edges
-            for (const { to, weight } of adjacency.get(currentId)!) {
+            for (const { to, weight, edgeId } of adjacency.get(currentId)!) {
                 if (visited.has(to)) {
                     continue;
                 }
@@ -110,6 +112,7 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
                 if (newDistance < distances.get(to)!) {
                     distances.set(to, newDistance);
                     previous.set(to, currentId);
+                    previousEdge.set(to, edgeId);
                 }
             }
         }
@@ -120,21 +123,26 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
         if (totalCost === Infinity) {
             return {
                 path: [],
+                edgeIds: [],
                 totalCost: Infinity
             };
         }
 
         // Reconstruct shortest path
         const path: number[] = [];
+        const edgeIds: number[] = [];
         let currentId: number | null = this.targetId;
 
         while (currentId !== null) {
             path.unshift(currentId);
+            const edgeId = previousEdge.get(currentId);
+            if (edgeId !== undefined) edgeIds.unshift(edgeId);
             currentId = previous.get(currentId) ?? null;
         }
 
         return {
             path,
+            edgeIds,
             totalCost
         };
     };

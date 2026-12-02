@@ -55,6 +55,10 @@ export class VertexImpl implements Vertex {
         return this._adj.map(e => [e[0], e[1].weight, e[1].weighted, e[1].directed]);
     }
 
+    public getAdjacencyEdges(): [Vertex, Edge][] {
+        return this._adj.slice();
+    }
+
     public getAdjacentVertices(): Vertex[] {
         return this._adj.map(e => e[1].v);
     }

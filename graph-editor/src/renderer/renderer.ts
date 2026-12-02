@@ -3,19 +3,11 @@ import { GraphManager } from "./graph-editor/graph-manager";
 import { ToolManager, ToolType } from "./graph-editor/tool-manager";
 import { updateTheme } from "./theme";
 import { MatrixViewer } from "./graph-editor/matrix-viewer";
+import { Toast } from "./toast";
 import { Modal } from "./modal";
 
 await updateTheme();
 titleBarInit();
-
-/* new Modal({
-    container: document.getElementById('root')!,
-    width: 500,
-    height: 300,
-    title: 'Teste',
-    text: 'Opção'
-})
-*/
 
 const editorElem = document.getElementById("editor") as HTMLDivElement;
 const weightValueInput = document.getElementById('edge-weight-input') as HTMLInputElement;
@@ -28,8 +20,15 @@ const editorTools = document.getElementById("editor-tools") as HTMLDivElement;
 
 const toolManager = new ToolManager();
 const graphManager = new GraphManager("editor", editorElem.clientWidth, editorElem.clientHeight, toolManager);
+const clearAlgorithmHighlightsButton = document.getElementById('clear-algorithm-highlights-button') as HTMLButtonElement;
 const matrixViewer = new MatrixViewer(matrixElem, matrixGridToggle);
 const canvas = graphManager.getCanvas();
+
+graphManager.onHighlightsChange((hasHighlights) => {
+    clearAlgorithmHighlightsButton?.classList.toggle('hidden', !hasHighlights);
+});
+
+clearAlgorithmHighlightsButton?.addEventListener('click', () => graphManager.resetHighlights());
 
 if (editorTab && matrixTab) {
     editorTab.addEventListener("click", () => {
@@ -71,30 +70,95 @@ window.addEventListener('keydown', (event) => {
     const key = event.key.toLowerCase();
     const ctrlKey = event.ctrlKey;
     if (ctrlKey) {
-        if (key === 's')
+        if (key === 'n') {
+            event.preventDefault();
+            newGraph();
+        }
+        else if (key === 's')
             saveGraph();
         else if (key === 'o')
             openGraph();
     }
 });
 
+document.getElementById('new-graph-button')?.addEventListener('click', () => newGraph());
 document.getElementById('open-graph-button')?.addEventListener('click', () => openGraph());
 document.getElementById('save-file-button')?.addEventListener('click', () => saveGraph());
 
-async function openGraph() {
-    if (graphManager.size() > 0) {
-        // Mostrar pequeno modal no centro da tela, perguntando para o usuario se ele quer salvar o grafo atual
-
-    }
-    const data = await window.api.openGraph();
-    if (data.canceled || data.data === undefined) {
-        // Mostrar toast na parte inferior direita da tela com mensagem de erro
+async function newGraph(): Promise<void> {
+    if (graphManager.size() === 0) {
+        await clearGraph();
         return;
     }
+
+    new Modal({
+        container: document.body,
+        title: 'Salvar alterações?',
+        text: 'Deseja salvar o grafo atual antes de criar um novo?',
+        actions: [
+            { label: 'Cancelar', onClick: () => undefined },
+            { label: 'Descartar', onClick: () => clearGraph() },
+            {
+                label: 'Salvar',
+                onClick: async () => {
+                    if (await saveGraph()) await clearGraph();
+                }
+            }
+        ]
+    });
+}
+
+async function openGraph() {
+    if (graphManager.size() > 0) {
+        new Modal({
+            container: document.body,
+            title: 'Salvar alterações?',
+            text: 'Deseja salvar o grafo atual antes de abrir outro?',
+            actions: [
+                { label: 'Cancelar', onClick: () => undefined },
+                { label: 'Descartar', onClick: () => openGraphFile() },
+                {
+                    label: 'Salvar',
+                    onClick: async () => {
+                        if (await saveGraph()) await openGraphFile();
+                    }
+                }
+            ]
+        });
+        return;
+    }
+
+    await openGraphFile();
+}
+
+async function openGraphFile(): Promise<void> {
+    const data = await window.api.openGraph().catch((error: unknown) => {
+        const detail = error instanceof Error ? error.message : String(error);
+        new Toast(`Erro ao abrir o grafo: ${detail}`, 5000);
+        return undefined;
+    });
+    if (!data) return;
+    if (data.canceled || data.data === undefined) {
+        if (data.message !== 'Graph opening operation cancelled') {
+            new Toast('Não foi possível abrir o grafo.', 5000);
+        }
+        return;
+    }
+    graphManager.clear();
     graphManager.load(data.data);
 }
 
-async function saveGraph() {
+async function clearGraph(): Promise<void> {
+    try {
+        await window.api.clearGraph();
+        graphManager.clear();
+    } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        new Toast(`Erro ao limpar o grafo: ${detail}`, 5000);
+    }
+}
+
+async function saveGraph(): Promise<boolean> {
     const vertexRenderingData: Record<number, { x: number, y: number, label: string }> = {};
     const vertices = graphManager.getVertices();
 
@@ -104,13 +168,21 @@ async function saveGraph() {
         };
     }
 
-    const response = await window.api.saveGraph(vertexRenderingData);
+    const response = await window.api.saveGraph(vertexRenderingData).catch((error: unknown) => {
+        const detail = error instanceof Error ? error.message : String(error);
+        new Toast(`Erro ao salvar o grafo: ${detail}`, 5000);
+        return null;
+    });
+    if (!response) return false;
 
     if (!response.canceled) {
-        // Mostrar toast na parte inferior direita da tela com mensagem de sucesso
-        return;
+        new Toast('Grafo salvo com sucesso.', 5000);
+        return true;
     }
-    // Mostrar toast na parte inferior direita da tela com a mensagem de erro
+    if (response.message !== 'File saving cancelled') {
+        new Toast(response.message ?? 'Não foi possível salvar o grafo.', 5000);
+    }
+    return false;
 }
 
 toolManager.init();
@@ -118,9 +190,6 @@ toolManager.init();
 editorElem.addEventListener('auxclick', (e: MouseEvent) => {
     if (e.button === 1) e.preventDefault();
 });
-
-let edgeTypeSelected = false;
-let edgeWeightSelected = false;
 
 const edgeDirectedButton = document.getElementById('edge-directed-option') as HTMLButtonElement;
 const edgeUndirectedButton = document.getElementById('edge-undirected-option') as HTMLButtonElement;
@@ -131,14 +200,12 @@ if (edgeDirectedButton && edgeUndirectedButton) {
     edgeDirectedButton.addEventListener('click', () => {
         edgeDirectedButton.setAttribute('data-selected', 'true');
         edgeUndirectedButton.setAttribute('data-selected', 'false');
-        edgeTypeSelected = true;
         updateEdgeParameters();
     });
     
     edgeUndirectedButton.addEventListener('click', () => {
         edgeUndirectedButton.setAttribute('data-selected', 'true');
         edgeDirectedButton.setAttribute('data-selected', 'false');
-        edgeTypeSelected = true;
         updateEdgeParameters();
     });
 }
@@ -147,7 +214,6 @@ if (edgeWeightedButton && edgeUnweightedButton) {
     edgeWeightedButton.addEventListener('click', () => {
         edgeWeightedButton.setAttribute('data-selected', 'true');
         edgeUnweightedButton.setAttribute('data-selected', 'false');
-        edgeWeightSelected = true;
 
         if (weightInputContainer) {
             weightInputContainer.classList.remove('hidden');
@@ -160,7 +226,6 @@ if (edgeWeightedButton && edgeUnweightedButton) {
     edgeUnweightedButton.addEventListener('click', () => {
         edgeUnweightedButton.setAttribute('data-selected', 'true');
         edgeWeightedButton.setAttribute('data-selected', 'false');
-        edgeWeightSelected = true;
 
         if (weightInputContainer) {
             weightInputContainer.classList.remove('flex');
@@ -179,17 +244,12 @@ if (weightValueInput) {
 
 function updateEdgeParameters() {
     if (toolManager.getActiveTool() === 'edge') {
-        if (!edgeTypeSelected || !edgeWeightSelected) {
-            graphManager.disableEdgeCreation();
-            return;
-        }
-
         const isWeighted = edgeWeightedButton?.getAttribute('data-selected') === 'true';
         const isDirected = edgeDirectedButton?.getAttribute('data-selected') === 'true';
         
         let weight = 1;
         if (isWeighted && weightValueInput) {
-            weight = parseFloat(weightValueInput.value) || 1;
+            weight = parseInt(weightValueInput.value, 10);
         }
 
         graphManager.enableEdgeCreation(isWeighted, isDirected, weight);
@@ -197,6 +257,7 @@ function updateEdgeParameters() {
 }
 
 toolManager.onToolChange((tool: ToolType) => {
+    console.log("Mudou a ferramenta para:", tool)
     if (tool === 'edge') {
         updateEdgeParameters();
     }
@@ -223,10 +284,7 @@ if (bfsButton) {
         toolManager.setTool('select');
 
         graphManager.waitForVertexSelection(async (startVertex) => {
-            const visitedIds = await window.api.runBfs(startVertex.getId());
-            const visitedLabels = await graphManager.animateVisitedVertices(visitedIds, 600);
-            
-            alert(`Ordem de visitação (BFS): ${visitedLabels.join(' → ')}`);
+            await graphManager.runBfs(startVertex.getId());
         });
     });
 }
@@ -244,11 +302,43 @@ if (dfsButton) {
         toolManager.setTool('select');
 
         graphManager.waitForVertexSelection(async (startVertex) => {
-            const visitedIds = await window.api.runDfs(startVertex.getId());
-            const visitedLabels = await graphManager.animateVisitedVertices(visitedIds, 600);
-            
-            alert(`Ordem de visitação (DFS): ${visitedLabels.join(' → ')}`);
+            await graphManager.runDfs(startVertex.getId());
         });
+    });
+}
+
+const dijkstraButton = document.getElementById('dijkstra-algorithm-button') as HTMLButtonElement;
+
+if (dijkstraButton) {
+    dijkstraButton.addEventListener('click', () => {
+        if (graphManager.size() < 2) {
+            alert('Adicione pelo menos dois vértices ao grafo antes de executar o Dijkstra.');
+            return;
+        }
+
+        graphManager.resetHighlights();
+        toolManager.setTool('select');
+        alert('Selecione o vértice de origem.');
+        graphManager.waitForVertexSelection((sourceVertex) => {
+            alert('Selecione o vértice de destino.');
+            graphManager.waitForVertexSelection(async (targetVertex) => {
+                await graphManager.runDijkstra(sourceVertex.getId(), targetVertex.getId());
+            });
+        });
+    });
+}
+
+const kruskalButton = document.getElementById('kruskal-algorithm-button') as HTMLButtonElement;
+
+if (kruskalButton) {
+    kruskalButton.addEventListener('click', async () => {
+        if (graphManager.size() === 0) {
+            alert('Adicione pelo menos um vértice ao grafo antes de executar o Kruskal.');
+            return;
+        }
+
+        toolManager.setTool('select');
+        await graphManager.runKruskal();
     });
 }
 
@@ -265,10 +355,7 @@ if (primButton) {
         toolManager.setTool('select');
 
         graphManager.waitForVertexSelection(async (startVertex) => {
-            const result = await window.api.runPrim(startVertex.getId());
-            const visitedLabels = await graphManager.animatePrim(result, 600);
-            
-            alert(`MST (Prim) - Custo total: ${result.totalWeight}\nOrdem de inclusão: ${visitedLabels.join(' → ')}`);
+            await graphManager.runPrim(startVertex.getId());
         });
     });
 }

@@ -6,7 +6,13 @@ import * as Graphics from '../graphics/graphics-gateway';
 import { Canvas } from '../graphics/interface/canvas.interface';
 import { Layer } from '../graphics/interface/layer.interface';
 import { onChangeTheme } from '../theme';
-import { VertexData, PrimResult } from '../../types/ipc';
+import {
+    DijkstraResult,
+    KruskalResult,
+    PrimResult,
+    TraversalResult,
+    VertexData
+} from '../../types/ipc';
 
 
 export class GraphManager {
@@ -32,6 +38,8 @@ export class GraphManager {
     private vertexObservers: Map<number, (type: string, eventData: { vertex: Vertex; x?: number; y?: number }) => void> = new Map();
 
     private onVertexPickCallback: ((vertex: Vertex) => void) | null = null;
+    private onHighlightsChangeCallback: ((hasHighlights: boolean) => void) | null = null;
+    private hasAlgorithmHighlights: boolean = false;
 
     constructor(
         containerId: string, 
@@ -164,9 +172,8 @@ export class GraphManager {
 
     private handleVertexClick(vertex: Vertex): void {
         if (this.onVertexPickCallback) {
-            const callback = this.onVertexPickCallback;
+            this.onVertexPickCallback(vertex);
             this.onVertexPickCallback = null;
-            callback(vertex);
             return;
         }
 
@@ -383,6 +390,8 @@ export class GraphManager {
                 this.createEdge(eId, v, u, weighted, weight, directed);
             }
         }
+
+        this.nextVertexNumber = this.vertices.size + 1;
     }
 
     public getVertices(): Vertex[] {
@@ -397,13 +406,41 @@ export class GraphManager {
         return this.vertices.size;
     }
 
-    private clear() {
-        // Remover todos os vértices e arestas
+    public clear(): void {
+        this.resetHighlights();
+        this.disableEdgeCreation();
+        this.onVertexPickCallback = null;
+
+        for (const edge of this.edges) {
+            edge.destroy();
+        }
+        for (const [id, vertex] of this.vertices) {
+            const observer = this.vertexObservers.get(id);
+            if (observer) vertex.removeObserver(observer);
+            vertex.destroy();
+        }
+
+        this.edges = [];
+        this.vertices.clear();
+        this.vertexObservers.clear();
+        this.nextVertexNumber = 1;
+        this.layer.batchDraw();
     }
 
     public waitForVertexSelection(callback: (vertex: Vertex) => void): void {
         this.disableEdgeCreation();
         this.onVertexPickCallback = callback;
+    }
+
+    public onHighlightsChange(callback: (hasHighlights: boolean) => void): void {
+        this.onHighlightsChangeCallback = callback;
+        callback(this.hasAlgorithmHighlights);
+    }
+
+    private setAlgorithmHighlights(active: boolean): void {
+        if (this.hasAlgorithmHighlights === active) return;
+        this.hasAlgorithmHighlights = active;
+        this.onHighlightsChangeCallback?.(active);
     }
 
     public resetHighlights(): void {
@@ -413,61 +450,83 @@ export class GraphManager {
         for (const e of this.edges) {
             e.highlight(false);
         }
+        this.setAlgorithmHighlights(false);
     }
 
-    public async animatePrim(result: PrimResult, delayMs: number = 600): Promise<string[]> {
+    private async animateResult(vertexIds: number[], edgeIds: number[], delayMs: number = 600): Promise<string[]> {
         this.resetHighlights();
         const visitedLabels: string[] = [];
 
-        if (result.visitedOrder.length === 0) {
-            return visitedLabels;
-        }
-
-        const startId = result.visitedOrder[0];
-        const startVertex = this.vertices.get(startId);
-        if (startVertex) {
-            startVertex.highlight(true);
-            visitedLabels.push(startVertex.getLabel());
-            await new Promise(resolve => setTimeout(resolve, delayMs));
-        }
-
-        for (const mstEdge of result.mstEdges) {
-            const visualEdge = this.edges.find(e =>
-                e.getWeight() === mstEdge.weight &&
-                ((e.getSourceId() === mstEdge.u && e.getTargetId() === mstEdge.v) ||
-                 (!e.isDirected() && e.getSourceId() === mstEdge.v && e.getTargetId() === mstEdge.u))
-            );
-
-            if (visualEdge) {
-                visualEdge.highlight(true);
-            }
-
-            const targetVertex = this.vertices.get(mstEdge.v);
-            if (targetVertex) {
-                targetVertex.highlight(true);
-                visitedLabels.push(targetVertex.getLabel());
-            }
-
-            await new Promise(resolve => setTimeout(resolve, delayMs));
-        }
-
-        return visitedLabels;
-    }
-
-    public async animateVisitedVertices(vertexIds: number[], delayMs: number = 600): Promise<string[]> {
-        this.resetHighlights();
-        const visitedLabels: string[] = [];
-
-        for (const id of vertexIds) {
+        for (let i = 0; i < vertexIds.length; i++) {
+            const id = vertexIds[i];
             const vertex = this.vertices.get(id);
+            let highlighted = false;
             if (vertex) {
                 vertex.highlight(true);
                 visitedLabels.push(vertex.getLabel());
-                await new Promise(resolve => setTimeout(resolve, delayMs));
+                highlighted = true;
             }
+
+            const edgeId = edgeIds[i - 1];
+            if (edgeId !== undefined) {
+                const edge = this.edges.find(candidate => candidate.getId() === edgeId);
+                if (edge) {
+                    edge.highlight(true);
+                    highlighted = true;
+                }
+            }
+
+            if (highlighted) this.setAlgorithmHighlights(true);
+            await new Promise(resolve => setTimeout(resolve, delayMs));
         }
 
         return visitedLabels;
+    }
+
+    public async runBfs(sourceVertexId: number): Promise<void> {
+        const result: TraversalResult = await window.api.runBfs(sourceVertexId);
+        const visitedLabels = await this.animateResult(result.visitedOrder, result.edgeIds);
+        alert(`Ordem de visitação (BFS): ${visitedLabels.join(' → ')}`);
+    }
+
+    public async runDfs(sourceVertexId: number): Promise<void> {
+        const result: TraversalResult = await window.api.runDfs(sourceVertexId);
+        const visitedLabels = await this.animateResult(result.visitedOrder, result.edgeIds);
+        alert(`Ordem de visitação (DFS): ${visitedLabels.join(' → ')}`);
+    }
+
+    public async runDijkstra(sourceVertexId: number, targetVertexId: number): Promise<void> {
+        const result: DijkstraResult = await window.api.runDijkstra(sourceVertexId, targetVertexId);
+        if (result.path.length === 0) {
+            this.resetHighlights();
+            alert('Não existe caminho entre os vértices selecionados.');
+            return;
+        }
+
+        const pathLabels = await this.animateResult(result.path, result.edgeIds);
+        alert(`Menor caminho (Dijkstra): ${pathLabels.join(' → ')}\nCusto total: ${result.totalCost}`);
+    }
+
+    public async runKruskal(): Promise<void> {
+        const result: KruskalResult = await window.api.runKruskal();
+        const edgeIds = result.edges.map(([edgeId]) => edgeId);
+        const vertexIds = Array.from(new Set(result.edges.flatMap(([, u, v]) => [u, v])));
+        await this.animateResult(vertexIds, edgeIds);
+        const selectedEdges = result.edges.map(([, u, v]) => {
+            const source = this.vertices.get(u)?.getLabel() ?? String(u);
+            const target = this.vertices.get(v)?.getLabel() ?? String(v);
+            return `${source} - ${target}`;
+        });
+        alert(`Arestas selecionadas (Kruskal):\n${selectedEdges.join('\n') || 'Nenhuma aresta.'}`);
+    }
+
+    public async runPrim(sourceVertexId: number): Promise<void> {
+        const result: PrimResult = await window.api.runPrim(sourceVertexId);
+        const visitedLabels = await this.animateResult(
+            result.visitedOrder,
+            result.mstEdges.map(edge => edge.edgeId)
+        );
+        alert(`Árvore geradora mínima (Prim) - Custo total: ${result.totalWeight}\nOrdem de inclusão: ${visitedLabels.join(' → ')}`);
     }
 
 }

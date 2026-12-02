@@ -1,7 +1,12 @@
 import { Graph } from "../graph.interface";
 import { Algorithm } from "./algorithm.interface";
 
-export class BfsAlgorithm implements Algorithm<number[]> {
+export interface TraversalResult {
+    visitedOrder: number[];
+    edgeIds: number[];
+}
+
+export class BfsImpl implements Algorithm<TraversalResult> {
     private readonly _graph: Graph;
     private _startVertexId: number;
 
@@ -10,37 +15,37 @@ export class BfsAlgorithm implements Algorithm<number[]> {
         this._startVertexId = startVertexId;
     }
 
-    public run(): number[] {
+    public run(): TraversalResult {
         const startVertex = this._graph.getVertex(this._startVertexId);
         if (!startVertex) {
-            return [];
+            return { visitedOrder: [], edgeIds: [] };
         }
 
         const visited = new Set<number>();
-        const queue: number[] = [];
+        const queue: [number, number | null][] = [];
         const visitOrder: number[] = [];
+        const edgeIds: number[] = [];
 
         visited.add(startVertex.id);
-        queue.push(startVertex.id);
+        queue.push([startVertex.id, null]);
 
         while (queue.length > 0) {
-            const currentId = queue.shift()!;
+            const [currentId, edgeId] = queue.shift()!;
             visitOrder.push(currentId);
+            if (edgeId !== null) edgeIds.push(edgeId);
 
             const currentVertex = this._graph.getVertex(currentId);
             if (!currentVertex) continue;
 
-            const adjacencyList = currentVertex.getAdjacencyList();
-
-            for (const [neighbor] of adjacencyList) {
+            for (const [neighbor, edge] of currentVertex.getAdjacencyEdges()) {
                 if (!visited.has(neighbor.id)) {
                     visited.add(neighbor.id);
-                    queue.push(neighbor.id);
+                    queue.push([neighbor.id, edge.id]);
                 }
             }
         }
 
-        return visitOrder;
+        return { visitedOrder: visitOrder, edgeIds };
     }
 
     public setStartVertexId(id: number) {
