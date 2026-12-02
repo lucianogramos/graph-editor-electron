@@ -60,5 +60,9 @@
       "owner": "lucianogramos",
       "repo": "graph-editor-electron"
     }
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucianogramos/graph-editor-electron.git"
+  }
 }
