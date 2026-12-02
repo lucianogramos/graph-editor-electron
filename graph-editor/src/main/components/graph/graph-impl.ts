@@ -10,7 +10,6 @@ import { VertexImpl } from "./vertex-impl";
 import { Vertex } from "./vertex.interface";
 
 export class GraphImpl implements Graph {
-    private _currentVertexId = 0;
     private _currentEdgeId = 0;
     private _verticesMap: Map<number, Vertex> = new Map<number, Vertex>();
     private _edgesMap: Map<number, Edge> = new Map<number, Edge>();
@@ -19,12 +18,12 @@ export class GraphImpl implements Graph {
     private idStack: number[] = [0];
 
     public createVertex(): number {
-        const id = this.idStack.pop();
+        const id = this.idStack.pop()!;
         if (this.idStack.length === 0) {
-            this.idStack.push(id! + 1);
+            this.idStack.push(id + 1);
         }
-        this._verticesMap.set(id!, new VertexImpl(id!));
-        return this._currentVertexId++;
+        this._verticesMap.set(id, new VertexImpl(id!));
+        return id;
     }
 
     public removeVertex(id: number): boolean {
@@ -83,7 +82,6 @@ export class GraphImpl implements Graph {
         this._verticesMap.clear();
         this._edgesMap.clear();
         this._edgesIdMap = new WeakMap();
-        this._currentVertexId = 0;
         this._currentEdgeId = 0;
         this.idStack = [0];
     }

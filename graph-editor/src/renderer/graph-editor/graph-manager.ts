@@ -31,9 +31,7 @@ export class GraphManager {
     private edgeDirected: boolean = false;
     private edgeWeightValue: number = 1;
     
-    private activeTool: ToolType = 'vertex'; 
-
-    private nextVertexNumber: number = 1;
+    private activeTool: ToolType = 'vertex';
 
     private vertexObservers: Map<number, (type: string, eventData: { vertex: Vertex; x?: number; y?: number }) => void> = new Map();
 
@@ -117,12 +115,7 @@ export class GraphManager {
             console.error("Erro ao obter ID do vértice no backend:", error);
         }
 
-        if (this.vertices.size === 0) {
-            this.nextVertexNumber = 1;
-        }
-
-        const label = this.nextVertexNumber.toString();
-        this.nextVertexNumber++;
+        const label = backendId.toString();
 
         return this.createVertex(backendId, label, x, y);
     }
@@ -390,8 +383,6 @@ export class GraphManager {
                 this.createEdge(eId, v, u, weighted, weight, directed);
             }
         }
-
-        this.nextVertexNumber = this.vertices.size + 1;
     }
 
     public getVertices(): Vertex[] {
@@ -423,7 +414,6 @@ export class GraphManager {
         this.edges = [];
         this.vertices.clear();
         this.vertexObservers.clear();
-        this.nextVertexNumber = 1;
         this.layer.batchDraw();
     }
 
