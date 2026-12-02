@@ -38,12 +38,14 @@
     ],
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ]
     },
     "mac": {
       "target": [
-        "dmg"
+        "dmg",
+        "zip"
       ]
     },
     "linux": {
@@ -51,5 +53,12 @@
         "AppImage"
       ]
     }
-  }
+  },
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "lucianogramos",
+      "repo": "graph-editor-electron"
+    }
+  ]
 }
