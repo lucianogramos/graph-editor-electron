@@ -165,8 +165,9 @@ export class GraphManager {
 
     private handleVertexClick(vertex: Vertex): void {
         if (this.onVertexPickCallback) {
-            this.onVertexPickCallback(vertex);
+            const callback = this.onVertexPickCallback;
             this.onVertexPickCallback = null;
+            callback(vertex);
             return;
         }
 
@@ -487,6 +488,7 @@ export class GraphManager {
 
     public async runDijkstra(sourceVertexId: number, targetVertexId: number): Promise<void> {
         const result: DijkstraResult = await window.api.runDijkstra(sourceVertexId, targetVertexId);
+        console.log(result);
         if (result.path.length === 0) {
             this.resetHighlights();
             alert('Não existe caminho entre os vértices selecionados.');

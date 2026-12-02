@@ -206,7 +206,8 @@ async function exportAdjMatrix(): Promise<void> {
 
     if (!response.canceled) {
         new Toast('Matriz de adjacência exportada com sucesso.', 5000);
-    } else if (response.message !== 'File saving cancelled') {
+    }
+    else if (response.message !== 'File saving cancelled') {
         new Toast(response.message ?? 'Não foi possível exportar a matriz.', 5000);
     }
 }
