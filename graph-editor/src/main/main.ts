@@ -96,7 +96,8 @@ ipcMain.handle(IPC_CHANNELS.OPEN_GRAPH, async (event) => {
                 continue;
             }
             const newEdgeId = graph.connectVertices(vertexData.newId, vNewId, weight, weighted, directed);
-            vertexData.adjacencyList[i++][0] = newEdgeId;
+            vertexData.adjacencyList[i][0] = newEdgeId;
+            vertexData.adjacencyList[i++][1] = vNewId;
         }
         visited[vertexData.newId] = true;
     }
@@ -173,74 +174,71 @@ ipcMain.handle(IPC_CHANNELS.SAVE_GRAPH, async (event, vertexRenderingData: {[id:
     };
 });
 
-ipcMain.handle(
-    IPC_CHANNELS.EXPORT_ADJ_MATRIX,
-    async (event, vertexLabels: Record<number, string>) => {
-        const vertices = graph.getVertices();
-        if (vertices.length === 0) {
-            return { canceled: true, message: 'The adjacency matrix is empty' };
-        }
-
-        const edges = graph.getEdges();
-        const matrix = [
-            ['', ...vertices.map(vertex => vertexLabels[vertex.id] ?? String(vertex.id))],
-            ...vertices.map(rowVertex => {
-                const row = [vertexLabels[rowVertex.id] ?? String(rowVertex.id)];
-                for (const columnVertex of vertices) {
-                    let value = 0;
-                    let edgeExists = false;
-
-                    for (const edge of edges) {
-                        const matches = edge.u.id === rowVertex.id && edge.v.id === columnVertex.id;
-                        const matchesUndirected = !edge.directed &&
-                            edge.u.id !== edge.v.id &&
-                            edge.u.id === columnVertex.id && edge.v.id === rowVertex.id;
-
-                        if (matches || matchesUndirected) {
-                            edgeExists = true;
-                            value += edge.weighted ? edge.weight : 1;
-                        }
-                    }
-
-                    row.push(edgeExists ? value.toString() : 'N/A');
-                }
-                return row;
-            })
-        ];
-        const csv = matrix
-            .map(row => row.map(escapeCsvValue).join(','))
-            .join('\r\n');
-
-        const window = BrowserWindow.fromWebContents(event.sender);
-        const result = await dialog.showSaveDialog(window!, {
-            title: 'Exportar Matriz de Adjacência',
-            defaultPath: fileService.join(app.getPath('documents'), 'matriz-de-adjacencia.csv'),
-            filters: [
-                { name: 'Arquivos CSV', extensions: ['csv'] }
-            ]
-        });
-
-        if (result.canceled || !result.filePath) {
-            return { canceled: true, message: 'File saving cancelled' };
-        }
-
-        const filePath = result.filePath.toLowerCase().endsWith('.csv')
-            ? result.filePath
-            : `${result.filePath}.csv`;
-
-        await new Promise<void>((resolve, reject) => {
-            fileService.writeAsync(filePath, csv, (error) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-                resolve();
-            });
-        });
-
-        return { canceled: false };
+ipcMain.handle(IPC_CHANNELS.EXPORT_ADJ_MATRIX, async (event, vertexLabels: Record<number, string>) => {
+    const vertices = graph.getVertices();
+    if (vertices.length === 0) {
+        return { canceled: true, message: 'The adjacency matrix is empty' };
     }
-);
+
+    const edges = graph.getEdges();
+    const matrix = [
+        ['', ...vertices.map(vertex => vertexLabels[vertex.id] ?? String(vertex.id))],
+        ...vertices.map(rowVertex => {
+            const row = [vertexLabels[rowVertex.id] ?? String(rowVertex.id)];
+            for (const columnVertex of vertices) {
+                let value = 0;
+                let edgeExists = false;
+
+                for (const edge of edges) {
+                    const matches = edge.u.id === rowVertex.id && edge.v.id === columnVertex.id;
+                    const matchesUndirected = !edge.directed &&
+                        edge.u.id !== edge.v.id &&
+                        edge.u.id === columnVertex.id && edge.v.id === rowVertex.id;
+
+                    if (matches || matchesUndirected) {
+                        edgeExists = true;
+                        value += edge.weighted ? edge.weight : 1;
+                    }
+                }
+
+                row.push(edgeExists ? value.toString() : 'N/A');
+            }
+            return row;
+        })
+    ];
+    const csv = matrix
+        .map(row => row.map(escapeCsvValue).join(','))
+        .join('\r\n');
+
+    const window = BrowserWindow.fromWebContents(event.sender);
+    const result = await dialog.showSaveDialog(window!, {
+        title: 'Exportar Matriz de Adjacência',
+        defaultPath: fileService.join(app.getPath('documents'), 'matriz-de-adjacencia.csv'),
+        filters: [
+            { name: 'Arquivos CSV', extensions: ['csv'] }
+        ]
+    });
+
+    if (result.canceled || !result.filePath) {
+        return { canceled: true, message: 'File saving cancelled' };
+    }
+
+    const filePath = result.filePath.toLowerCase().endsWith('.csv')
+        ? result.filePath
+        : `${result.filePath}.csv`;
+
+    await new Promise<void>((resolve, reject) => {
+        fileService.writeAsync(filePath, csv, (error) => {
+            if (error) {
+                reject(error);
+                return;
+            }
+            resolve();
+        });
+    });
+
+    return { canceled: false };
+});
 
 // Theme Channels
 
