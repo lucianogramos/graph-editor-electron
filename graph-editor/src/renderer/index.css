@@ -58,12 +58,6 @@ svg {
     -webkit-app-region: no-drag;
 }
 
-#editor {
-    background-image: url('../../img/CircleEditorBackground.svg');
-    background-repeat: repeat;
-    background-size: calc(var(--spacing) * 3);
-}
-
 #adjacency-matrix {
     width: 100%;
     height: 100%;
@@ -151,10 +145,6 @@ svg {
 .adjacency-matrix-table.adjacency-matrix-no-grid td {
     border-right-color: transparent;
     border-bottom-color: transparent;
-}
-
-.dark #editor {
-    background-image: none;
 }
 
 @theme inline {

@@ -5,6 +5,7 @@ import path from "node:path";
 export class AppWindow {
     private readonly preloadFilePath = '../preload/preload.js';
     private readonly indexFilePath = '../renderer/index.html';
+    private readonly iconFilePath = '../../assets/icon.png'
     private mainWindow: BrowserWindow | null = null;
 
     public createWindow(width = 800, height = 800, min_width = 480, min_height = 270): void {
@@ -22,10 +23,11 @@ export class AppWindow {
                     height: 35
                 },
                 webPreferences: {
-                preload: path.join(__dirname, this.preloadFilePath),
-                contextIsolation: true,
-                nodeIntegration: false
-            }
+                    preload: path.join(__dirname, this.preloadFilePath),
+                    contextIsolation: true,
+                    nodeIntegration: false,
+                },
+                icon: path.join(__dirname, this.iconFilePath)
         });
 
         this.mainWindow.loadFile(path.join(__dirname, this.indexFilePath));
