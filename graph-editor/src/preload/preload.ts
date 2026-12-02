@@ -6,6 +6,7 @@ const api: Api = {
     quit: () => ipcRenderer.send(IPC_CHANNELS.QUIT),
     openGraph: () => ipcRenderer.invoke(IPC_CHANNELS.OPEN_GRAPH),
     saveGraph: (vertexRenderingData) => ipcRenderer.invoke(IPC_CHANNELS.SAVE_GRAPH, vertexRenderingData),
+    exportAdjMatrix: (vertexLabels) => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_ADJ_MATRIX, vertexLabels),
     getTheme: () => ipcRenderer.invoke(IPC_CHANNELS.GET_THEME),
     getThemeColors: () => ipcRenderer.invoke(IPC_CHANNELS.GET_THEME_COLORS),
     changeTheme: (theme) => ipcRenderer.send(IPC_CHANNELS.CHANGE_THEME, theme),

@@ -50,6 +50,7 @@ export interface Api {
     quit: () => void;
     openGraph: () => Promise<{ canceled: boolean, message?: string, data?: VertexData[] }>
     saveGraph: (vertexRenderingData: {[id: number]: { x: number, y: number, label: string }}) => Promise<SaveFileError>;
+    exportAdjMatrix: (vertexLabels: Record<number, string>) => Promise<SaveFileError>;
     getTheme: () => Promise<Themes>;
     getThemeColors: () => Promise<ThemeColors>;
     changeTheme: (theme: Themes) => void;

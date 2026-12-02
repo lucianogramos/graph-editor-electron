@@ -84,6 +84,7 @@ window.addEventListener('keydown', (event) => {
 document.getElementById('new-graph-button')?.addEventListener('click', () => newGraph());
 document.getElementById('open-graph-button')?.addEventListener('click', () => openGraph());
 document.getElementById('save-file-button')?.addEventListener('click', () => saveGraph());
+document.getElementById('export-adj-matrix-button')?.addEventListener('click', () => exportAdjMatrix());
 
 async function newGraph(): Promise<void> {
     if (graphManager.size() === 0) {
@@ -185,6 +186,31 @@ async function saveGraph(): Promise<boolean> {
     return false;
 }
 
+async function exportAdjMatrix(): Promise<void> {
+    if (graphManager.size() === 0) {
+        new Toast('Adicione pelo menos um vértice antes de exportar a matriz.', 5000);
+        return;
+    }
+
+    const vertexLabels: Record<number, string> = {};
+    for (const vertex of graphManager.getVertices()) {
+        vertexLabels[vertex.getId()] = vertex.getLabel();
+    }
+
+    const response = await window.api.exportAdjMatrix(vertexLabels).catch((error: unknown) => {
+        const detail = error instanceof Error ? error.message : String(error);
+        new Toast(`Erro ao exportar a matriz: ${detail}`, 5000);
+        return null;
+    });
+    if (!response) return;
+
+    if (!response.canceled) {
+        new Toast('Matriz de adjacência exportada com sucesso.', 5000);
+    } else if (response.message !== 'File saving cancelled') {
+        new Toast(response.message ?? 'Não foi possível exportar a matriz.', 5000);
+    }
+}
+
 toolManager.init();
 
 editorElem.addEventListener('auxclick', (e: MouseEvent) => {
@@ -257,7 +283,6 @@ function updateEdgeParameters() {
 }
 
 toolManager.onToolChange((tool: ToolType) => {
-    console.log("Mudou a ferramenta para:", tool)
     if (tool === 'edge') {
         updateEdgeParameters();
     }

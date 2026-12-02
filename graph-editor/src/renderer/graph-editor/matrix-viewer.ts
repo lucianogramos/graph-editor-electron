@@ -19,6 +19,7 @@ export class MatrixViewer {
             return;
         }
 
+        const matrix = this.getMatrixRows(vertices, edges);
         const table = document.createElement("table");
         table.className = "adjacency-matrix-table";
         if (this.gridToggleBtn.getAttribute("aria-pressed") === "false") {
@@ -27,25 +28,44 @@ export class MatrixViewer {
 
         const header = document.createElement("thead");
         const headerRow = document.createElement("tr");
-        headerRow.appendChild(document.createElement("th"));
-
-        for (const vertex of vertices) {
+        for (const label of matrix[0]) {
             const th = document.createElement("th");
-            th.textContent = vertex.getLabel();
-            th.scope = "col";
+            th.textContent = label;
+            if (label !== "") th.scope = "col";
             headerRow.appendChild(th);
         }
         header.appendChild(headerRow);
         table.appendChild(header);
 
         const body = document.createElement("tbody");
-        for (const rowVertex of vertices) {
+        for (const rowValues of matrix.slice(1)) {
             const row = document.createElement("tr");
             const rowHeader = document.createElement("th");
-            rowHeader.textContent = rowVertex.getLabel();
+            rowHeader.textContent = rowValues[0];
             rowHeader.scope = "row";
             row.appendChild(rowHeader);
 
+            for (let columnIndex = 1; columnIndex < rowValues.length; columnIndex++) {
+                const displayValue = rowValues[columnIndex];
+                const cell = document.createElement("td");
+                cell.textContent = displayValue;
+                cell.title = `${rowValues[0]} - ${matrix[0][columnIndex]}: ${displayValue}`;
+                row.appendChild(cell);
+            }
+            body.appendChild(row);
+        }
+        table.appendChild(body);
+
+        const columnCount = Math.max(vertices.length + 1, 1);
+        table.style.minWidth = `${columnCount * 64}px`;
+        this.container.replaceChildren(table);
+    }
+
+    private getMatrixRows(vertices: Vertex[], edges: Edge[]): string[][] {
+        const rows = [["", ...vertices.map(vertex => vertex.getLabel())]];
+
+        for (const rowVertex of vertices) {
+            const row = [rowVertex.getLabel()];
             for (const columnVertex of vertices) {
                 let value = 0;
                 let edgeExists = false;
@@ -64,18 +84,11 @@ export class MatrixViewer {
                     }
                 }
 
-                const cell = document.createElement("td");
-                const displayValue = edgeExists ? value.toString() : "N/A";
-                cell.textContent = displayValue;
-                cell.title = `${rowVertex.getLabel()} - ${columnVertex.getLabel()}: ${displayValue}`;
-                row.appendChild(cell);
+                row.push(edgeExists ? value.toString() : "N/A");
             }
-            body.appendChild(row);
+            rows.push(row);
         }
-        table.appendChild(body);
 
-        const columnCount = Math.max(vertices.length + 1, 1);
-        table.style.minWidth = `${columnCount * 64}px`;
-        this.container.replaceChildren(table);
+        return rows;
     }
 }

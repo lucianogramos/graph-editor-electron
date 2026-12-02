@@ -8,6 +8,7 @@ export const IPC_CHANNELS = {
     QUIT: createChannel('quit'),
     OPEN_GRAPH: createChannel('open-graph'),
     SAVE_GRAPH: createChannel('save-graph'),
+    EXPORT_ADJ_MATRIX: createChannel('export-adj-matrix'),
     GET_THEME: createChannel('get-theme'),
     GET_THEME_COLORS: createChannel('get-theme-colors'),
     CHANGE_THEME: createChannel('change-theme'),
