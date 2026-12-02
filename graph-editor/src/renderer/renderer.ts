@@ -70,10 +70,9 @@ window.addEventListener('keydown', (event) => {
     const key = event.key.toLowerCase();
     const ctrlKey = event.ctrlKey;
     if (ctrlKey) {
-        if (key === 'n') {
-            event.preventDefault();
+        event.preventDefault();
+        if (key === 'n')
             newGraph();
-        }
         else if (key === 's')
             saveGraph();
         else if (key === 'o')
@@ -306,6 +305,7 @@ if (bfsButton) {
             return;
         }
 
+        alert('Selecione o vértice de origem.');
         graphManager.resetHighlights();
         toolManager.setTool('select');
 
@@ -324,6 +324,7 @@ if (dfsButton) {
             return;
         }
 
+        alert('Selecione o vértice de origem.');
         graphManager.resetHighlights();
         toolManager.setTool('select');
 

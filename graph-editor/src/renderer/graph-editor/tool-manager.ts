@@ -43,6 +43,7 @@ export class ToolManager {
             else if (key === 'v') this.setTool('vertex');
             else if (key === 'e') this.setTool('edge');
             else if (key === 'r') this.setTool('eraser');
+            else if (key === 'escape') this.setTool('select');
         });
     }
 

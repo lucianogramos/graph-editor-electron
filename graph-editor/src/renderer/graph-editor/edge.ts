@@ -296,5 +296,10 @@ export class Edge {
             this.layer.removeShape(this.weightText);
             this.weightText.destroy();
         }
+
+        if (this.weightTextBg) {
+            this.layer.removeShape(this.weightTextBg);
+            this.weightTextBg.destroy();
+        }
     }
 }
