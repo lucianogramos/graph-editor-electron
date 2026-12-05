@@ -207,6 +207,7 @@ svg {
         linear-gradient(var(--border-color) 1px, transparent 1px),
         linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
     background-size: auto, 28px 28px, 28px 28px;
+    background-position: center, var(--grid-offset-x, 0px) var(--grid-offset-y, 0px), var(--grid-offset-x, 0px) var(--grid-offset-y, 0px);
 }
 
 #editor {

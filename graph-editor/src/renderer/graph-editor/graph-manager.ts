@@ -50,6 +50,8 @@ export class GraphManager {
         this.containerElem = document.getElementById(containerId);
         this.canvas = Graphics.createCanvas(containerId, width, height);
         this.canvas.setDraggable(true);
+        this.updateGridPosition();
+        this.canvas.on('dragmove', () => this.updateGridPosition());
         this.layer = Graphics.createLayer();
         this.canvas.addLayer(this.layer);
         this.layer.draw();
@@ -61,6 +63,14 @@ export class GraphManager {
         this.activeTool = this.toolManager.getActiveTool();
 
         this.bindEvents();
+    }
+
+    private updateGridPosition(): void {
+        const workspace = this.containerElem?.closest<HTMLElement>('.workspace');
+        if (!workspace) return;
+
+        workspace.style.setProperty('--grid-offset-x', `${this.canvas.x}px`);
+        workspace.style.setProperty('--grid-offset-y', `${this.canvas.y}px`);
     }
 
     private bindEvents(): void {

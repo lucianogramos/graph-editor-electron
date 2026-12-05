@@ -1,7 +1,7 @@
 import type { Layer } from "./layer.interface";
 import { Listener } from "./listener.interface";
 
-export interface Canvas extends Listener{
+export interface Canvas extends Listener {
     readonly x: number;
     readonly y: number;
     readonly width: number;
