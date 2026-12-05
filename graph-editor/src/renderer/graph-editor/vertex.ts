@@ -109,8 +109,11 @@ export class Vertex {
     }
 
     public setLabel(label: string): void {
+        if (this.label === label) return;
+
         this.label = label;
         this.textShape.setText(label);
+        this.dispatchEvent('LABEL_CHANGE', { vertex: this });
         this.layer.batchDraw();
     }
 

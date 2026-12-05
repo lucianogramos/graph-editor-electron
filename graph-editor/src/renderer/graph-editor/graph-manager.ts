@@ -39,6 +39,7 @@ export class GraphManager {
     private onHighlightsChangeCallback: ((hasHighlights: boolean) => void) | null = null;
     private hasAlgorithmHighlights: boolean = false;
     private resultFocusActive: boolean = false;
+    private unsavedChanges: boolean = false;
 
     constructor(
         containerId: string, 
@@ -132,6 +133,7 @@ export class GraphManager {
         newVertex.addObserver(observerCallback);
 
         this.vertices.set(id, newVertex);
+        this.markDirty();
         this.layer.batchDraw();
 
         return newVertex;
@@ -148,6 +150,10 @@ export class GraphManager {
         }
         else if (type === 'MOVE') {
             this.updateConnectedEdges(eventData.vertex);
+            this.markDirty();
+        }
+        else if (type === 'LABEL_CHANGE') {
+            this.markDirty();
         }
     }
 
@@ -264,6 +270,7 @@ export class GraphManager {
         });
 
         this.edges.push(newEdge);
+        this.markDirty();
         this.reindexParallelEdges(source.getId(), target.getId());
         this.layer.batchDraw();
 
@@ -283,6 +290,7 @@ export class GraphManager {
 
         edge.destroy();
         this.edges = this.edges.filter(e => e !== edge);
+        this.markDirty();
 
         this.reindexParallelEdges(sourceId, targetId);
         this.layer.batchDraw();
@@ -319,6 +327,7 @@ export class GraphManager {
         vertex.destroy();
 
         this.vertices.delete(vertex.getId());
+        this.markDirty();
         this.layer.batchDraw();
     }
 
@@ -387,6 +396,7 @@ export class GraphManager {
                 this.createEdge(eId, v, u, weighted, weight, directed);
             }
         }
+        this.markSaved();
     }
 
     public getVertices(): Vertex[] {
@@ -399,6 +409,18 @@ export class GraphManager {
 
     public size(): number {
         return this.vertices.size;
+    }
+
+    public hasUnsavedChanges(): boolean {
+        return this.unsavedChanges;
+    }
+
+    public markSaved(): void {
+        this.unsavedChanges = false;
+    }
+
+    private markDirty(): void {
+        this.unsavedChanges = true;
     }
 
     public clear(): void {
@@ -418,6 +440,7 @@ export class GraphManager {
         this.edges = [];
         this.vertices.clear();
         this.vertexObservers.clear();
+        this.markSaved();
         this.layer.batchDraw();
     }
 

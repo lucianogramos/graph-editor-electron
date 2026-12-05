@@ -98,7 +98,7 @@ document.getElementById('save-file-button')?.addEventListener('click', () => sav
 document.getElementById('export-adj-matrix-button')?.addEventListener('click', () => exportAdjMatrix());
 
 async function newGraph(): Promise<void> {
-    if (graphManager.size() === 0) {
+    if (!graphManager.hasUnsavedChanges()) {
         await clearGraph();
         return;
     }
@@ -121,7 +121,7 @@ async function newGraph(): Promise<void> {
 }
 
 async function openGraph() {
-    if (graphManager.size() > 0) {
+    if (graphManager.hasUnsavedChanges()) {
         new Modal({
             container: document.body,
             title: 'Salvar alterações?',
@@ -188,6 +188,7 @@ async function saveGraph(): Promise<boolean> {
     if (!response) return false;
 
     if (!response.canceled) {
+        graphManager.markSaved();
         new Toast('Grafo salvo com sucesso.', 5000);
         return true;
     }
