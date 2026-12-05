@@ -242,9 +242,10 @@ svg {
 
 .view-tab {
     padding: 0.25rem 0.7rem;
-    border-radius: 0.625rem;
-    font-size: 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
     line-height: 1rem;
+    cursor: pointer;
 }
 
 #matrix-grid-toggle {

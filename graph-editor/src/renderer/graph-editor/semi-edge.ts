@@ -21,7 +21,7 @@ export class SemiEdge {
 
         this.lineShape = Graphics.createLine(initialPoints);
         this.lineShape.setTension(0.3);
-        this.lineShape.setFill(getCurrentThemeColors().edgeColor);
+        this.updateStyle();
 
         this.layer.addShape(this.lineShape);
         this.layer.batchDraw();
@@ -70,5 +70,11 @@ export class SemiEdge {
     public destroy(): void {
         this.layer.removeShape(this.lineShape);
         this.lineShape.destroy();
+    }
+
+    private updateStyle(): void {
+        const colors = getCurrentThemeColors();
+        this.lineShape.setFill(colors.edgeColor);
+        this.lineShape.setBorderColor(colors.edgeBorderColor);
     }
 }
