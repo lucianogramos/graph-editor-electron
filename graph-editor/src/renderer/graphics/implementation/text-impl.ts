@@ -122,6 +122,10 @@ export class TextImpl implements Text {
         this.konvaText.listening(listening);
     }
 
+    public setOpacity(opacity: number): void {
+        this.konvaText.opacity(opacity);
+    }
+
     public setFill(hex: string): void {
         this.konvaText.fill(hex);
     }

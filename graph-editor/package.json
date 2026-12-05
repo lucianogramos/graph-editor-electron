@@ -5,7 +5,7 @@
   "main": "dist/main/main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "update-css": "npx @tailwindcss/cli -i src/renderer/index.css -o src/renderer/style.css",
+    "update-css": "npx @tailwindcss/cli -i src/renderer/new_index.css -o src/renderer/style.css",
     "build": "tsc -p tsconfig.main.json && node scripts/build.js && npm run update-css && node scripts/copy-files.js config.json",
     "start": "npm run build && electron .",
     "build:exe": "npm run build && electron-builder"

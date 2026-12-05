@@ -5,6 +5,7 @@ import { Text } from '../graphics/interface/text.interface';
 import { Layer } from '../graphics/interface/layer.interface';
 import { getCurrentThemeColors } from '../theme';
 import { CircleShape } from '../graphics/interface/circle-shape.interface';
+import type { Shape } from '../graphics/interface/shape.interface';
 
 export class Edge {
     private lineShape: LineShape;
@@ -13,6 +14,9 @@ export class Edge {
     private weightText?: Text;
     private clickCallback?: () => void;
     private isHighlighted: boolean = false;
+    private resultFocusActive: boolean = false;
+    private isDeactivated: boolean = false;
+    private deactivatedListeningState: Map<Shape, boolean> | null = null;
 
     constructor(
         private sourceId: number,
@@ -256,6 +260,42 @@ export class Edge {
         } else {
             this.updateStyle();
         }
+        this.updateDeactivatedState();
+        this.layer.batchDraw();
+    }
+
+    public setResultFocus(active: boolean): void {
+        this.resultFocusActive = active;
+        this.updateDeactivatedState();
+    }
+
+    private updateDeactivatedState(): void {
+        const deactivated = this.resultFocusActive && !this.isHighlighted;
+        if (deactivated === this.isDeactivated) return;
+
+        const shapes: Shape[] = [
+            this.lineShape,
+            ...(this.arrowHead ? [this.arrowHead] : []),
+            ...(this.weightTextBg ? [this.weightTextBg] : []),
+            ...(this.weightText ? [this.weightText] : [])
+        ];
+
+        if (deactivated) {
+            this.deactivatedListeningState = new Map();
+            for (const shape of shapes) {
+                this.deactivatedListeningState.set(shape, shape.listening);
+                shape.setOpacity(0.18);
+                shape.setListening(false);
+            }
+        } else {
+            for (const shape of shapes) {
+                shape.setOpacity(1);
+                shape.setListening(this.deactivatedListeningState?.get(shape) ?? shape.listening);
+            }
+            this.deactivatedListeningState = null;
+        }
+
+        this.isDeactivated = deactivated;
         this.layer.batchDraw();
     }
 

@@ -37,6 +37,11 @@ export class CircleShapeImpl implements CircleShape {
         return this.circle.radius();
     }
 
+    public get absolutePosition(): Vector2 {
+        const position = this.circle.absolutePosition();
+        return new Vector2(position.x, position.y);
+    }
+
     public setX(x: number): void {
         this.circle.x(x);
     }
@@ -58,6 +63,10 @@ export class CircleShapeImpl implements CircleShape {
 
     public setListening(listening: boolean): void {
         this.circle.listening(listening);
+    }
+
+    public setOpacity(opacity: number): void {
+        this.circle.opacity(opacity);
     }
 
     public setRadius(radius: number): void {

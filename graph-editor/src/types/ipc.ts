@@ -5,6 +5,8 @@ export interface ThemeColors {
     titleBarSymbolColor: string;
     vertexColor: string;
     vertexBorderColor: string;
+    vertexHighlightColor: string;
+    vertexHighlightBorderColor: string;
     edgeColor: string;
     edgeBorderColor: string;
     vertexLabelColor: string;

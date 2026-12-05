@@ -12,6 +12,7 @@ export interface Shape extends Listener, Dispatcher {
     setPosition(position: Vector2): void;
     setDraggable(draggable: boolean): void;
     setListening(listening: boolean): void;
+    setOpacity(opacity: number): void;
     setFill(hex: string): void;
     setBorderColor(hex: string): void;
     setBorderWidth(thickness: number): void;

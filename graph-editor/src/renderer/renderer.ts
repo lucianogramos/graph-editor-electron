@@ -21,14 +21,26 @@ const editorTools = document.getElementById("editor-tools") as HTMLDivElement;
 const toolManager = new ToolManager();
 const graphManager = new GraphManager("editor", editorElem.clientWidth, editorElem.clientHeight, toolManager);
 const clearAlgorithmHighlightsButton = document.getElementById('clear-algorithm-highlights-button') as HTMLButtonElement;
+const toggleResultFocusButton = document.getElementById('toggle-result-focus-button') as HTMLButtonElement;
 const matrixViewer = new MatrixViewer(matrixElem, matrixGridToggle);
 const canvas = graphManager.getCanvas();
 
 graphManager.onHighlightsChange((hasHighlights) => {
     clearAlgorithmHighlightsButton?.classList.toggle('hidden', !hasHighlights);
+    toggleResultFocusButton?.classList.toggle('hidden', !hasHighlights);
+    if (!hasHighlights) {
+        toggleResultFocusButton?.setAttribute('aria-pressed', 'false');
+        toggleResultFocusButton?.setAttribute('data-selected', 'false');
+    }
 });
 
 clearAlgorithmHighlightsButton?.addEventListener('click', () => graphManager.resetHighlights());
+toggleResultFocusButton?.addEventListener('click', () => {
+    const active = toggleResultFocusButton.getAttribute('aria-pressed') !== 'true';
+    toggleResultFocusButton.setAttribute('aria-pressed', String(active));
+    toggleResultFocusButton.setAttribute('data-selected', String(active));
+    graphManager.setResultFocus(active);
+});
 
 if (editorTab && matrixTab) {
     editorTab.addEventListener("click", () => {

@@ -5,6 +5,8 @@ export interface ThemeColors {
     titleBarSymbolColor: string;
     vertexColor: string;
     vertexBorderColor: string;
+    vertexHighlightColor: string;
+    vertexHighlightBorderColor: string;
     edgeColor: string;
     edgeBorderColor: string;
     vertexLabelColor: string;
@@ -14,25 +16,29 @@ export interface ThemeColors {
 
 export const themeColors: Record<Themes, ThemeColors> = {
     light: {
-        titleBarColor: '#F5FBFF',
-        titleBarSymbolColor: '#1D1D1D',
-        vertexColor: '#1D1D1D',
-        vertexBorderColor: '#1D1D1D',
-        edgeColor: '#1D1D1D',
-        edgeBorderColor: '#1D1D1D',
-        vertexLabelColor: '#F5FBFF',
-        edgeWeightColor: '#1D1D1D',
-        edgeWeightBgColor: '#F5FBFF'
+        titleBarColor: '#FFFFFF',
+        titleBarSymbolColor: '#6D28D9',
+        vertexColor: '#C4B5FD',
+        vertexBorderColor: '#8B5CF6',
+        vertexHighlightColor: '#6D28D9',
+        vertexHighlightBorderColor: '#5B21B6',
+        edgeColor: '#C4B5FD',
+        edgeBorderColor: '#C4B5FD',
+        vertexLabelColor: '#2E1065',
+        edgeWeightColor: '#4C1D95',
+        edgeWeightBgColor: '#EDE9FE'
     },
     dark: {
-        titleBarColor: '#1D1D1D',
-        titleBarSymbolColor: '#F5FBFF',
+        titleBarColor: '#211C2B',
+        titleBarSymbolColor: '#C4B5FD',
         vertexColor: '#F5FBFF',
-        vertexBorderColor: '#F5FBFF',
+        vertexBorderColor: '#A78BFA',
+        vertexHighlightColor: '#6D28D9',
+        vertexHighlightBorderColor: '#4C1D95',
         edgeColor: '#F5FBFF',
         edgeBorderColor: '#F5FBFF',
         vertexLabelColor: '#1D1D1D',
-        edgeWeightColor: '#F5FBFF',
-        edgeWeightBgColor: '#1D1D1D'
+        edgeWeightColor: '#EDE9FE',
+        edgeWeightBgColor: '#2A2435'
     }
 }

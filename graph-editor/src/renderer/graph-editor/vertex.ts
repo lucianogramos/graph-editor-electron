@@ -14,6 +14,10 @@ export class Vertex {
     private observers: Array<(type: string, eventData: VertexEventData) => void> = [];
     private label: string;
     private isDraggable: boolean = false;
+    private isHighlighted: boolean = false;
+    private resultFocusActive: boolean = false;
+    private isDeactivated: boolean = false;
+    private deactivatedListeningState: { circle: boolean; text: boolean } | null = null;
     
     private circleShape: CircleShape;
     private textShape: Text;
@@ -142,9 +146,8 @@ export class Vertex {
         input.style.color = '#000000';
 
         this.activeInput = input;
-        this.updateInputPosition(input);
-
         container.appendChild(input);
+        this.updateInputPosition(input);
         input.focus();
         input.select();
 
@@ -172,8 +175,9 @@ export class Vertex {
     }
 
     private updateInputPosition(input: HTMLInputElement): void {
-        input.style.left = `${this.x - 25}px`;
-        input.style.top = `${this.y - 12}px`;
+        const position = this.circleShape.absolutePosition;
+        input.style.left = `${position.x - input.offsetWidth / 2}px`;
+        input.style.top = `${position.y - input.offsetHeight / 2}px`;
     }
 
     public addObserver(callback: (type: string, eventData: VertexEventData) => void): void {
@@ -206,22 +210,48 @@ export class Vertex {
 
     public updateStyle(): void {
         const colors = getCurrentThemeColors();
-        this.circleShape.setFill(colors.vertexColor);
-        this.circleShape.setBorderColor(colors.vertexBorderColor);
-        this.textShape.setFill(colors.vertexLabelColor);
+        this.circleShape.setFill(this.isHighlighted ? colors.vertexHighlightColor : colors.vertexColor);
+        this.circleShape.setBorderColor(this.isHighlighted ? colors.vertexHighlightBorderColor : colors.vertexBorderColor);
+        this.textShape.setFill(this.isHighlighted ? '#ffffff' : colors.vertexLabelColor);
         this.textShape.setFontStyle('bold');
         this.textShape.setTextAlign('center');
         this.textShape.setWidth(30);
     }
 
     public highlight(active: boolean): void {
-        if (active) {
-            this.circleShape.setFill('#3b82f6');
-            this.circleShape.setBorderColor('#1d4ed8');
-            this.textShape.setFill('#ffffff');
+        this.isHighlighted = active;
+        this.updateStyle();
+        this.updateDeactivatedState();
+        this.layer.batchDraw();
+    }
+
+    public setResultFocus(active: boolean): void {
+        this.resultFocusActive = active;
+        this.updateDeactivatedState();
+    }
+
+    private updateDeactivatedState(): void {
+        const deactivated = this.resultFocusActive && !this.isHighlighted;
+        if (deactivated === this.isDeactivated) return;
+
+        if (deactivated) {
+            this.deactivatedListeningState = {
+                circle: this.circleShape.listening,
+                text: this.textShape.listening
+            };
+            this.circleShape.setOpacity(0.18);
+            this.textShape.setOpacity(0.18);
+            this.circleShape.setListening(false);
+            this.textShape.setListening(false);
         } else {
-            this.updateStyle();
+            this.circleShape.setOpacity(1);
+            this.textShape.setOpacity(1);
+            this.circleShape.setListening(this.deactivatedListeningState?.circle ?? true);
+            this.textShape.setListening(this.deactivatedListeningState?.text ?? false);
+            this.deactivatedListeningState = null;
         }
+
+        this.isDeactivated = deactivated;
         this.layer.batchDraw();
     }
 }

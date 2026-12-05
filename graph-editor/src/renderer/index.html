@@ -2,36 +2,39 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Graph Editor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f5fb">
+    <title>Graph Draw</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="root">
-        <header id="title-bar">
-            <div class="flex items-center gap-1">
+        <header id="title-bar" class="z-20 flex items-center gap-5 px-5">
+            <div class="flex shrink-0 items-center gap-2.5">
+                <div class="brand-mark flex h-7 w-7 items-center justify-center rounded-xl text-white shadow-md">
+                    <img src="../../assets/icon.png" alt="" class="w-5 h-5">
+                </div>
+                <span class="text-primary text-sm font-semibold tracking-tight">Graph Draw</span>
+            </div>
+
+            <nav class="flex min-w-0 items-center gap-1" aria-label="Menu principal">
                 <div class="relative">
                     <button class="title-bar-option" data-dropdown-trigger="file-menu">Arquivo</button>
-                    
                     <div id="file-menu" class="title-bar-dropdown-menu">
                         <div class="title-bar-dropdown-menu-section">
                             <button id="new-graph-button" class="title-bar-dropdown-menu-option">
-                                <span>Novo Grafo</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + N</span>
+                                <span>Novo Grafo</span><span class="title-bar-dropdown-menu-option-shortcut">CTRL + N</span>
                             </button>
                             <button id="open-graph-button" class="title-bar-dropdown-menu-option">
-                                <span>Abrir Grafo...</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + O</span>
+                                <span>Abrir Grafo...</span><span class="title-bar-dropdown-menu-option-shortcut">CTRL + O</span>
                             </button>
                             <button id="save-file-button" class="title-bar-dropdown-menu-option">
-                                <span>Salvar Grafo</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + S</span>
+                                <span>Salvar Grafo</span><span class="title-bar-dropdown-menu-option-shortcut">CTRL + S</span>
                             </button>
                         </div>
                         <div class="divider"></div>
                         <div class="title-bar-dropdown-menu-section">
-                            <button id="export-adj-matrix-button" class="title-bar-dropdown-menu-option">
-                                <span>Exportar Matriz de Adjacência</span>
-                            </button>
+                            <button id="export-adj-matrix-button" class="title-bar-dropdown-menu-option">Exportar Matriz de Adjacência</button>
                         </div>
                         <div class="divider"></div>
                         <div class="title-bar-dropdown-menu-section">
@@ -42,16 +45,13 @@
 
                 <div class="relative">
                     <button class="title-bar-option" data-dropdown-trigger="edit-menu">Editar</button>
-                    
                     <div id="edit-menu" class="title-bar-dropdown-menu">
                         <div class="title-bar-dropdown-menu-section">
                             <button class="title-bar-dropdown-menu-option">
-                                <span>Desfazer</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + Z</span>
+                                <span>Desfazer</span><span class="title-bar-dropdown-menu-option-shortcut">CTRL + Z</span>
                             </button>
                             <button class="title-bar-dropdown-menu-option">
-                                <span>Refazer</span>
-                                <span class="title-bar-dropdown-menu-option-shortcut">CTRL + Y</span>
+                                <span>Refazer</span><span class="title-bar-dropdown-menu-option-shortcut">CTRL + Y</span>
                             </button>
                         </div>
                     </div>
@@ -59,7 +59,6 @@
 
                 <div class="relative">
                     <button class="title-bar-option" data-dropdown-trigger="algorithms-menu">Algoritmos</button>
-                    
                     <div id="algorithms-menu" class="title-bar-dropdown-menu">
                         <div class="title-bar-dropdown-menu-section">
                             <button id="dfs-algorithm-button" class="title-bar-dropdown-menu-option">DFS</button>
@@ -70,64 +69,78 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="toggle-theme-button" class="ml-auto flex items-center rounded-full cursor-pointer hover:bg-surface-2 active:bg-surface-3 p-1 group">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0 text-secondary hidden group-data-[theme=light]:block"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Zm-10-270Z"/></svg>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0 text-secondary hidden group-data-[theme=dark]:block"><path d="M565-395q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35Zm-226.5 56.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></svg>
+                <div class="relative">
+                    <button class="title-bar-option" data-dropdown-trigger="credits-menu">Créditos</button>
+                    <div id="credits-menu" class="title-bar-dropdown-menu credits-menu">
+                        <p class="px-3 pt-3 text-xs font-semibold text-primary">Graph Draw</p>
+                        <p class="px-3 pt-1 text-xs text-secondary">Editor de grafos.</p>
+                        <div class="divider my-2"></div>
+                        <a href="https://fonts.google.com/icons" target="_blank" rel="noreferrer" class="title-bar-dropdown-menu-option mb-2">
+                            <span>Ícones Google Material</span><span class="title-bar-dropdown-menu-option-shortcut">Apache 2.0</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="ml-auto flex items-center">
+                <button id="toggle-theme-button" data-theme="light" class="theme-toggle group flex items-center justify-center rounded-xl p-2" aria-label="Alternar tema">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="hidden h-5 w-5 text-secondary group-data-[theme=light]:block" aria-hidden="true">
+                        <path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Zm0-80q88 0 158-48.5T740-375q-20 5-40 8t-40 3q-123 0-209.5-86.5T364-660q0-20 3-40t8-40q-78 32-126.5 102T200-480q0 116 82 198t198 82Z"/>
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="hidden h-5 w-5 text-secondary group-data-[theme=dark]:block" aria-hidden="true">
+                        <path d="M480-280q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM40-440v-80h160v80H40Zm720 0v-80h160v80H760ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-536 0-57-59 101-97 55 53-99 103Zm492-496-55-53 97-101 59 57-101 97Z"/>
+                    </svg>
+                </button>
             </div>
         </header>
 
-        <div id="main-container" class="w-full flex flex-1 min-h-0 gap-2 p-2">
-            <div class="relative h-full w-full border border-border-color rounded-lg">
-                <div class="relative w-full h-full">
-                    <div id="editor" class="w-full h-full rounded-lg overflow-hidden scrollbar-none"></div>
-                    <div id="adjacency-matrix" class="hidden"></div>
-                    <div class="absolute top-0 left-0 flex items-start gap-2">
-                        <div class="flex bg-surface-2 dark:bg-surface-3 rounded-tl-lg rounded-br-lg text-sm">
-                            <button id="editor-tab" class="py-2 px-4 hover:bg-surface-4 rounded-tl-lg cursor-pointer" data-selected="true">Editor</button>
-                            <button id="matrix-tab" class="py-2 px-4 hover:bg-surface-4 rounded-br-lg cursor-pointer">Matriz de Adjacência</button>
-                        </div>
-                        <button id="clear-algorithm-highlights-button" class="hidden py-1 px-2 mt-1 bg-surface-2 dark:bg-surface-3 hover:bg-surface-4 rounded-lg text-xs cursor-pointer" title="Remover as cores do resultado do algoritmo">Limpar cores</button>
-                        <button id="matrix-grid-toggle" class="hidden mt-1 w-7 h-7 items-center justify-center bg-surface-2 dark:bg-surface-3 hover:bg-surface-4 rounded-full cursor-pointer" title="Alternar linhas de grade" aria-label="Alternar linhas de grade" aria-pressed="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-4 h-4 self-center shrink-0"><path d="M3,11V3h8v8H3ZM3,21V13h8v8H3ZM13,11V3h8v8H13Zm0,10V13h8v8H13ZM5,9H9V5H5V9ZM15,9h4V5H15V9Zm0,10h4V15H15v4ZM5,19H9V15H5v4ZM15,9Zm0,6ZM9,15ZM9,9Z"/></svg>
-                        </button>
+        <main id="main-container" class="flex min-h-0 w-full flex-1">
+            <section class="workspace relative min-h-0 w-full overflow-hidden">
+                <div id="editor" class="h-full w-full overflow-hidden"></div>
+                <div id="adjacency-matrix" class="hidden"></div>
+
+                <div class="absolute left-5 top-5 z-10 flex flex-wrap items-center gap-2">
+                    <div class="view-switch flex gap-1 items-center rounded-2xl p-1 shadow-lg">
+                        <button id="editor-tab" class="view-tab rounded-xl px-4 py-2 text-sm font-medium transition-colors" data-selected="true">Editor</button>
+                        <button id="matrix-tab" class="view-tab rounded-xl px-4 py-2 text-sm font-medium transition-colors">Matriz de Adjacência</button>
                     </div>
+                    <button id="toggle-result-focus-button" class="hidden rounded-xl px-3 py-2 text-xs font-medium shadow-md" aria-pressed="false" data-selected="false" title="Atenuar e desativar interação dos vértices e arestas fora do resultado do algoritmo">Focar resultado</button>
+                    <button id="clear-algorithm-highlights-button" class="hidden rounded-xl px-3 py-2 text-xs font-medium shadow-md" title="Remover as cores do resultado do algoritmo">Limpar cores</button>
+                    <button id="matrix-grid-toggle" class="hidden h-9 w-9 items-center justify-center rounded-xl shadow-md" title="Alternar linhas de grade" aria-label="Alternar linhas de grade" aria-pressed="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8ZM5 5v4h4V5H5Zm10 0v4h4V5h-4Zm-10 10v4h4v-4H5Zm10 0v4h4v-4h-4Z"/></svg>
+                    </button>
                 </div>
-                <div id="editor-tools" class="absolute flex flex-col right-2 top-[50%] translate-y-[-50%] border border-border-color rounded-lg bg-surface-1">
-                    <button id="btn-select-tool" class="relative tool-option pr-3 pb-3" title="Selecionar">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-4 h-4 self-center shrink-0"><path d="m333-463 56-79h134L333-692v229ZM567 7 407-334 197-39v-932l720 565H557L717-64 567 7ZM389-542Z"/></svg>
+
+                <div id="editor-tools" class="absolute right-5 top-1/2 z-10 flex -translate-y-1/2 flex-col rounded-2xl p-1.5 shadow-xl">
+                    <button id="btn-select-tool" class="tool-option relative h-11 w-11 rounded-xl" title="Selecionar">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="m333-463 56-79h134L333-692v229ZM567 7 407-334 197-39v-932l720 565H557L717-64 567 7Z"/></svg>
                         <span class="tool-option-shortcut">S</span>
                     </button>
-                    <button id="btn-vertex-tool" class="relative tool-option pr-3 pb-3" title="Adicionar Vértice">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-4 h-4 self-center shrink-0"><path d="M530-15.6q-13 .6-24.83 1.1-11.84.5-25.17.5-97 0-181.5-36.5t-148-100Q87-214 50.5-298.5T14-479.92q0-96.92 36.45-181.53 36.44-84.61 100-148.08Q214-873 298.5-909.5 383-946 479.95-946q96.96 0 181.6 36.37t148.13 99.79q63.49 63.42 99.91 147.96Q946-577.34 946-480q0 13.5-.5 26t-1.5 26l-118-36v-16q0-144-101-245T480-826q-144 0-245 101T134-480q0 144 101 245t245 101h14l36 118.4ZM836-29 658-208 607-55 480-480l425 127-153 51 179 178-95 95Z"/></svg>
+                    <button id="btn-vertex-tool" class="tool-option relative h-11 w-11 rounded-xl" title="Adicionar Vértice">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="M480-80q-166 0-283-117T80-480q0-166 117-283t283-117q166 0 283 117t117 283q0 166-117 283T480-80Zm0-80q133 0 226.5-93.5T800-480q0-133-93.5-226.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160Zm-40-120h80v-160h160v-80H520v-160h-80v160H280v80h160v160Z"/></svg>
                         <span class="tool-option-shortcut">V</span>
                     </button>
-                    <button id="btn-edge-tool" class="relative tool-option peer/edge pr-3 pb-3" title="Adicionar Aresta">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-4 h-4 self-center shrink-0"><path d="M774.65-34q-63.07 0-106.86-43.75T624-185q0-12.92 2-24.92 2-12 5-24.08L235.08-632q-11.79 4-24.23 6-12.45 2-25.85 2-63.5 0-107.25-43.73Q34-711.47 34-774.82q0-63.36 43.73-107.27Q121.47-926 184.82-926q63.36 0 107.77 44.09Q337-837.83 337-774.85q0 12.04-2 24.79t-5 23.82L726.21-328q10.79-4 23.14-6.5Q761.7-337 775-337q62.92 0 106.96 44.35Q926-248.3 926-184.94q0 63.36-44.14 107.15Q837.71-34 774.65-34Z"/></svg>
+                    <button id="btn-edge-tool" class="tool-option peer/edge relative h-11 w-11 rounded-xl" title="Adicionar Aresta">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="M774-34q-63 0-107-44t-44-107q0-13 2-25t5-24L235-632q-12 4-24 6t-26 2q-63 0-107-44T34-775q0-63 44-107t107-44q63 0 107 44t45 107q0 12-2 25t-5 23l390 391q11-4 23-7t25-2q63 0 107 44t44 107q0 63-44 107T774-34ZM185-706q29 0 49.5-20.5T255-776q0-29-20.5-49.5T185-846q-29 0-49.5 20.5T115-776q0 29 20.5 49.5T185-706Zm590 590q29 0 49.5-20.5T845-186q0-29-20.5-49.5T775-256q-29 0-49.5 20.5T705-186q0 29 20.5 49.5T775-116Z"/></svg>
                         <span class="tool-option-shortcut">E</span>
                     </button>
-                    <div class="absolute hidden flex-col right-9 top-[50%] translate-y-[-50%] border border-border-color rounded-lg bg-surface-1 peer-data-[selected=true]/edge:flex">
-                        <button id="edge-directed-option" class="tool-option" data-value="directed"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="m415-155 121-257H52v-136h484L415-805l511 325-511 325Z"/></svg></button>
-                        <button id="edge-undirected-option" class="tool-option" data-value="undirected" data-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M154-412v-136h652v136H154Z"/></svg></button>
-                        <button id="edge-weighted-option" class="tool-option" data-value="weighted"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="m519-61-83-83 143-142-293-293-142 143-83-83 57-56-59-60 86-86-60-59 95-95 59 60 86-86 60 59 56-57 83 83-143 142 293 293 142-143 83 83-57 56 59 60-86 86 60 59-95 95-59-60-86 86-60-59-56 57Z"/></svg></button>
-                        <button id="edge-unweighted-option" class="tool-option" data-value="unweighted" data-selected="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-5 h-5 self-center shrink-0"><path d="M289.5-249.5Q217-342 217-480q0-141 72.5-232T480-803q118 0 190.5 92.5T743-480q0 138-72.5 230.5T480-157q-118 0-190.5-92.5ZM573-347.21q31-58.21 31-132.79 0-74.58-31-132.79Q542-671 480-671t-93 58.21Q356-554.58 356-480q0 74.58 31 132.79Q418-289 480-289t93-58.21Z"/></svg></button>
+                    <div class="edge-options absolute right-full top-1/2 mr-2 hidden -translate-y-1/2 flex-col rounded-2xl p-1.5 shadow-xl peer-data-[selected=true]/edge:flex">
+                        <button id="edge-directed-option" class="tool-option h-10 w-10 rounded-xl" data-value="directed" title="Direcionada"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="m415-155 121-257H52v-136h484L415-805l511 325-511 325Z"/></svg></button>
+                        <button id="edge-undirected-option" class="tool-option h-10 w-10 rounded-xl" data-value="undirected" data-selected="true" title="Não direcionada"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="M154-412v-136h652v136H154Z"/></svg></button>
+                        <button id="edge-weighted-option" class="tool-option h-10 w-10 rounded-xl" data-value="weighted" title="Ponderada"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="m519-61-83-83 143-142-293-293-142 143-83-83 57-56-59-60 86-86-60-59 95-95 59 60 86-86 60 59 56-57 83 83-143 142 293 293 142-143 83 83-57 56 59 60-86 86 60 59-95 95-59-60-86 86-60-59-56 57Z"/></svg></button>
+                        <button id="edge-unweighted-option" class="tool-option h-10 w-10 rounded-xl" data-value="unweighted" data-selected="true" title="Não ponderada"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="M480-157q-118 0-190.5-92.5T217-480q0-141 72.5-232T480-803q118 0 190.5 92.5T743-480q0 138-72.5 230.5T480-157Zm0-132q62 0 93-58.21 31-58.21 31-132.79 0-74.58-31-132.79Q542-671 480-671t-93 58.21Q356-554.58 356-480q0 74.58 31 132.79Q418-289 480-289Z"/></svg></button>
                         <div id="edge-weight-container" class="hidden flex-col p-1">
-                            <input type="number" id="edge-weight-input" value="0" class="w-12 border border-border-color rounded-md p-1 bg-surface-2 text-primary text-sm text-center" />
+                            <input type="number" id="edge-weight-input" value="0" class="w-12 rounded-lg p-2 text-center text-sm" aria-label="Peso da aresta">
                         </div>
                     </div>
-                    <button id="btn-erase-tool" class="relative tool-option pr-3 pb-3" title="Remover Vértice/Aresta">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="w-4 h-4 self-center shrink-0"><path d="M781-248h156v136H645l136-136ZM146-112l-91-91q-40-40-40-95.5T55-395l435-439q39.16-40 95.58-40T682-834l180 180q39 40 39.5 96.5T862-462L516-112H146Zm312.63-136L765-557 586-738 152-299.14 202-248h256.63ZM480-480Z"/></svg>
+                    <button id="btn-erase-tool" class="tool-option relative h-11 w-11 rounded-xl" title="Remover Vértice/Aresta">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" class="h-5 w-5" aria-hidden="true"><path d="m146-112-91-91q-40-40-40-95.5T55-395l435-439q39-40 96-40t96 40l180 180q39 40 39 96t-39 96L516-112H146Zm313-136 306-309-179-181-435 439 51 51h257Z"/></svg>
                         <span class="tool-option-shortcut">R</span>
                     </button>
                 </div>
-            </div>
-        </div>
-        
-        <footer class="flex flex-col gap-1 text-xs text-secondary text-center pb-2">
-            <p>Créditos</p>
-            <p>Ícones fornecidos por <a href="https://fonts.google.com/icons" target="_blank" class="underline">Google Material Symbols</a> (Apache 2.0).</p>
-        </footer>
+            </section>
+        </main>
     </div>
     <script type="module" src="./renderer.js"></script>
 </body>

@@ -38,6 +38,7 @@ export class GraphManager {
     private onVertexPickCallback: ((vertex: Vertex) => void) | null = null;
     private onHighlightsChangeCallback: ((hasHighlights: boolean) => void) | null = null;
     private hasAlgorithmHighlights: boolean = false;
+    private resultFocusActive: boolean = false;
 
     constructor(
         containerId: string, 
@@ -122,6 +123,7 @@ export class GraphManager {
 
     private createVertex(id: number, label: string, x: number, y: number): Vertex {
         const newVertex = new Vertex(x, y, id, this.layer, label);
+        newVertex.setResultFocus(this.resultFocusActive);
         
         newVertex.setDraggable(this.activeTool === 'select');
         
@@ -253,6 +255,7 @@ export class GraphManager {
             this.layer,
             id
         );
+        newEdge.setResultFocus(this.resultFocusActive);
 
         newEdge.onClick(() => {
             if (this.activeTool === 'eraser') {
@@ -435,6 +438,7 @@ export class GraphManager {
     }
 
     public resetHighlights(): void {
+        this.setResultFocus(false);
         for (const [_, v] of this.vertices) {
             v.highlight(false);
         }
@@ -442,6 +446,19 @@ export class GraphManager {
             e.highlight(false);
         }
         this.setAlgorithmHighlights(false);
+    }
+
+    public setResultFocus(active: boolean): void {
+        if (this.resultFocusActive === active) return;
+
+        this.resultFocusActive = active;
+        for (const vertex of this.vertices.values()) {
+            vertex.setResultFocus(active);
+        }
+        for (const edge of this.edges) {
+            edge.setResultFocus(active);
+        }
+        this.layer.batchDraw();
     }
 
     private async animateResult(vertexIds: number[], edgeIds: number[], delayMs: number = 600): Promise<string[]> {

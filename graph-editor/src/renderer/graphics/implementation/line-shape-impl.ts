@@ -78,6 +78,10 @@ export class LineShapeImpl implements LineShape {
         this.line.listening(listening);
     }
 
+    public setOpacity(opacity: number): void {
+        this.line.opacity(opacity);
+    }
+
     public setPoints(points: Vector2[]): void {
         const coordinates = points.flatMap(
             point => [point.x, point.y]
