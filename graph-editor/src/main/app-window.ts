@@ -4,7 +4,7 @@ import path from "node:path";
 
 export class AppWindow {
     private readonly preloadFilePath = '../preload/preload.js';
-    private readonly indexFilePath = '../renderer/new_index.html';
+    private readonly indexFilePath = '../renderer/index.html';
     private readonly iconFilePath = '../../assets/icon.png'
     private mainWindow: BrowserWindow | null = null;
 
@@ -35,11 +35,11 @@ export class AppWindow {
                 const externalUrl = new URL(url);
                 if (externalUrl.protocol === 'https:') {
                     void shell.openExternal(externalUrl.toString()).catch((error: unknown) => {
-                        console.error('Não foi possível abrir o link externo:', error);
+                        console.error('Unable to open the external link:', error);
                     });
                 }
             } catch (error) {
-                console.error('Link externo inválido:', error);
+                console.error('Invalid external link:', error);
             }
 
             return { action: 'deny' };
