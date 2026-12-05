@@ -42,8 +42,9 @@ export class KruskalImpl implements Algorithm<KruskalResult> {
         this._edges.length = 0;
 
         for (const e of this._graph.getEdges()) {
-            if (e.directed || !e.weighted) continue;
-            this._edges.push([e.id, e.u, e.v, e.weight]);
+            if (e.directed) continue;
+            const weight = e.weighted ? e.weight : 1;
+            this._edges.push([e.id, e.u, e.v, weight]);
         }
 
         this._edges.sort((a, b) => a[3] - b[3]);
