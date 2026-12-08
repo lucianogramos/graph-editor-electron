@@ -84,7 +84,6 @@ svg {
 .brand-mark {
     width: 28px;
     height: 28px;
-    /* background: linear-gradient(145deg, #9b70f3, #6d35d4); */
 }
 
 #title-bar .brand-mark svg {
@@ -194,6 +193,31 @@ svg {
     width: 100%;
     border-top: 1px solid var(--border-color);
     border-color: var(--border-color);
+}
+
+.credits-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+    padding: 0 0.5rem;
+    color: var(--text-color-2);
+    font-size: 0.625rem;
+}
+
+.credits-section-divider::before,
+.credits-section-divider::after {
+    border-top: 1px solid var(--border-color);
+    content: "";
+}
+
+.credits-section-divider::before {
+    width: 0.75rem;
+    flex: none;
+}
+
+.credits-section-divider::after {
+    flex: 1;
 }
 
 .credits-menu {
