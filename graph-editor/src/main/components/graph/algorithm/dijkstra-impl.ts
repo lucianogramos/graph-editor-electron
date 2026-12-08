@@ -1,7 +1,7 @@
 
 import type { Algorithm } from "./algorithm.interface";
 import type { Graph } from "../graph.interface";
-import type { Edge } from "../edge.interface";
+import { MinPriorityQueue, PriorityQueue } from "@datastructures-js/priority-queue";
 
 export interface DijkstraResult {
     path: number[];
@@ -17,108 +17,53 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
     ) {}
 
     public run(): DijkstraResult {
+        if (!this.graph.hasVertex(this.sourceId) || !this.graph.hasVertex(this.targetId))
+            throw new Error("Source or target vertex does not exist.");
+
+        if (this.sourceId === this.targetId) {
+            return {
+                path: [],
+                edgeIds: [],
+                totalCost: 0
+            };
+        }
+
         const vertices = this.graph.getVertices();
 
-        const distances = new Map<number, number>();
-        const previous = new Map<number, number | null>();
-        const previousEdge = new Map<number, number>();
-        const visited = new Set<number>();
+        const distances = new Array<number>(vertices.length).fill(Infinity);
+        const pq: PriorityQueue<
+            { id: number; cost: number; lastVertexId: number; lastEdgeId: number; }
+        > = new MinPriorityQueue(e => e.cost);
 
-        const adjacency = new Map<
-            number,
-            { to: number; weight: number; edgeId: number }[]
-        >();
+        const previousVertex = new Array<number>();
+        const previousEdge = new Array<number>(vertices.length);
 
-        // Initialize vertices
-        for (const vertex of vertices) {
-            distances.set(vertex.id, Infinity);
-            previous.set(vertex.id, null);
-            adjacency.set(vertex.id, []);
-        }
+        const adjacency = new Array<{ to: number; weight: number; edgeId: number; }[]>();
 
-        if (
-            !adjacency.has(this.sourceId) ||
-            !adjacency.has(this.targetId)
-        ) {
-            throw new Error("Source or target vertex does not exist.");
-        }
-
-        // Collect edges without duplicates
-        const edges = new Set<Edge>();
+        pq.enqueue({ id: this.sourceId, cost: 0, lastVertexId: -1, lastEdgeId: -1 });
+        distances[this.sourceId] = 0;
 
         for (const vertex of vertices) {
-            for (const edge of vertex.getIncidentEdges()) {
-                edges.add(edge);
-            }
+            adjacency[vertex.id] = vertex.getAdjacencyEdges().map(e => ({ to: e[0].id, weight: e[1].weight, edgeId: e[1].id }));
         }
 
-        // Build adjacency lists
-        for (const edge of edges) {
-            const weight = edge.weighted ? edge.weight : 1;
+        while (!pq.isEmpty()) {
+            const { id, cost, lastEdgeId, lastVertexId } = pq.dequeue()!;
 
-            if (!Number.isFinite(weight) || weight < 0) {
-                throw new Error(
-                    "Dijkstra requires non-negative finite weights."
-                );
-            }
+            if (cost > distances[id]) continue;
+            distances[id] = cost;
+            previousVertex[id] = lastVertexId;
+            previousEdge[id] = lastEdgeId;
 
-            const uId = edge.u.id;
-            const vId = edge.v.id;
-
-            if (!adjacency.has(uId) || !adjacency.has(vId)) {
-                throw new Error("Edge references an unknown vertex.");
-            }
-
-            adjacency.get(uId)!.push({ to: vId, weight, edgeId: edge.id });
-
-            if (!edge.directed) {
-                adjacency.get(vId)!.push({ to: uId, weight, edgeId: edge.id });
-            }
-        }
-
-        distances.set(this.sourceId, 0);
-
-        // Find shortest path
-        while (visited.size < vertices.length) {
-            let currentId: number | null = null;
-            let minDistance = Infinity;
-
-            for (const [id, distance] of distances) {
-                if (!visited.has(id) && distance < minDistance) {
-                    minDistance = distance;
-                    currentId = id;
-                }
-            }
-
-            if (currentId === null) {
-                break;
-            }
-
-            visited.add(currentId);
-
-            // Stop when target is reached
-            if (currentId === this.targetId) {
-                break;
-            }
-
-            // Relax adjacent edges
-            for (const { to, weight, edgeId } of adjacency.get(currentId)!) {
-                if (visited.has(to)) {
-                    continue;
-                }
-
-                const newDistance = minDistance + weight;
-
-                if (newDistance < distances.get(to)!) {
-                    distances.set(to, newDistance);
-                    previous.set(to, currentId);
-                    previousEdge.set(to, edgeId);
+            for (const { to, weight, edgeId } of adjacency[id]) {
+                if (cost + weight < distances[to]) {
+                    pq.push({ id: to, cost: cost + weight, lastVertexId: id, lastEdgeId: edgeId });
                 }
             }
         }
 
         // Check if target is reachable
-        const totalCost = distances.get(this.targetId)!;
+        const totalCost = distances[this.targetId];
 
         if (totalCost === Infinity) {
             return {
@@ -128,24 +73,25 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
             };
         }
 
-        // Reconstruct shortest path
         const path: number[] = [];
         const edgeIds: number[] = [];
-        let currentId: number | null = this.targetId;
-
-        while (currentId !== null) {
-            path.unshift(currentId);
-            const edgeId = previousEdge.get(currentId);
-            if (edgeId !== undefined) edgeIds.unshift(edgeId);
-            currentId = previous.get(currentId) ?? null;
+        let currentId = this.targetId;
+        while (currentId !== this.sourceId) {
+            path.push(currentId);
+            edgeIds.push(previousEdge[currentId]);
+            currentId = previousVertex[currentId];
         }
+
+        path.push(this.sourceId);
+        path.reverse();
+        edgeIds.reverse();
 
         return {
             path,
             edgeIds,
             totalCost
         };
-    };
+    }
 
     public setSourceId(sourceId: number): void {
         this.sourceId = sourceId;
