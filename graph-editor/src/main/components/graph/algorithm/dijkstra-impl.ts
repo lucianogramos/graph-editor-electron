@@ -51,12 +51,12 @@ export class DijkstraImpl implements Algorithm<DijkstraResult> {
             const { id, cost, lastEdgeId, lastVertexId } = pq.dequeue()!;
 
             if (cost > distances[id]) continue;
-            distances[id] = cost;
             previousVertex[id] = lastVertexId;
             previousEdge[id] = lastEdgeId;
 
             for (const { to, weight, edgeId } of adjacency[id]) {
                 if (cost + weight < distances[to]) {
+                    distances[to] = cost + weight;
                     pq.push({ id: to, cost: cost + weight, lastVertexId: id, lastEdgeId: edgeId });
                 }
             }
