@@ -4,6 +4,7 @@ import { Algorithm } from "./algorithm.interface";
 
 export interface KruskalResult {
     edges: [number, number, number][];
+    cost: number;
 }
 
 export class KruskalImpl implements Algorithm<KruskalResult> {
@@ -19,18 +20,20 @@ export class KruskalImpl implements Algorithm<KruskalResult> {
 
         const edges: [number, number, number][] = [];
         const n = this._graph.getVertices().length;
+        let totalCost = 0;
 
         for (const e of this._edges) {
             const a = e[1];
             const b = e[2];
             if (this.union(a.id, b.id)) {
+                totalCost += e[3];
                 edges.push([e[0], e[1].id, e[2].id]);
                 if (edges.length === n - 1) break;
             }
         }
 
         return {
-            edges: edges
+            edges: edges, cost: totalCost
         };
     }
 

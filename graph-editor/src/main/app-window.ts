@@ -46,6 +46,8 @@ export class AppWindow {
         });
 
         this.mainWindow.loadFile(path.join(__dirname, this.indexFilePath));
+
+        this.mainWindow.webContents.openDevTools();
     }
 
     public updateTheme() {

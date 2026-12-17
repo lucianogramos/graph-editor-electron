@@ -21,12 +21,92 @@ const editorTools = document.getElementById("editor-tools") as HTMLDivElement;
 const toolManager = new ToolManager();
 const graphManager = new GraphManager("editor", editorElem.clientWidth, editorElem.clientHeight, toolManager);
 const clearAlgorithmHighlightsButton = document.getElementById('clear-algorithm-highlights-button') as HTMLButtonElement;
+const stopAlgorithmButton = document.getElementById('stop-algorithm-button') as HTMLButtonElement;
+const skipAlgorithmButton = document.getElementById('skip-algorithm-button') as HTMLButtonElement;
 const toggleResultFocusButton = document.getElementById('toggle-result-focus-button') as HTMLButtonElement;
+const currentGraphFileIndicator = document.getElementById('current-graph-file-indicator') as HTMLDivElement;
+const currentGraphFileNameLabel = document.getElementById('current-graph-file-name') as HTMLSpanElement;
+const currentGraphDirtyMarker = document.getElementById('current-graph-file-dirty-marker') as HTMLSpanElement;
+const graphVertexCount = document.getElementById('graph-vertex-count') as HTMLSpanElement;
+const graphEdgeCount = document.getElementById('graph-edge-count') as HTMLSpanElement;
+const editorEmptyState = document.getElementById('editor-empty-state') as HTMLDivElement;
+const algorithmResults = document.getElementById('algorithm-results') as HTMLDivElement;
+const algorithmResultItems = document.getElementById('algorithm-result-items') as HTMLDivElement;
+const zoomIndicator = document.getElementById('zoom-indicator') as HTMLDivElement;
+const resetCanvasPositionButton = document.getElementById('reset-canvas-position-button') as HTMLButtonElement;
+const resetCanvasZoomButton = document.getElementById('reset-canvas-zoom-button') as HTMLButtonElement;
+const canvasViewControls = document.getElementById('canvas-view-controls') as HTMLDivElement;
 const matrixViewer = new MatrixViewer(matrixElem, matrixGridToggle);
 const canvas = graphManager.getCanvas();
 
+let currentGraphFileName = 'Novo grafo';
+let isEditorViewActive = true;
+let algorithmIsAnimating = false;
+let algorithmHasHighlights = false;
+let zoomIndicatorTimeout: number | undefined;
+
+graphManager.onUnsavedChangesChange((hasUnsavedChanges) => {
+    updateCurrentGraphFileIndicator(hasUnsavedChanges);
+});
+
+function setCurrentGraphFileName(fileName: string): void {
+    currentGraphFileName = fileName;
+    updateCurrentGraphFileIndicator(graphManager.hasUnsavedChanges());
+}
+
+function updateCurrentGraphFileIndicator(hasUnsavedChanges: boolean): void {
+    currentGraphFileNameLabel.textContent = currentGraphFileName;
+    currentGraphDirtyMarker.textContent = hasUnsavedChanges ? '*' : '';
+    currentGraphFileIndicator.dataset.unsaved = String(hasUnsavedChanges);
+    currentGraphFileIndicator.title = currentGraphFileName;
+}
+
+graphManager.onGraphSummaryChange((vertexCount, edgeCount) => {
+    graphVertexCount.textContent = String(vertexCount);
+    graphEdgeCount.textContent = String(edgeCount);
+    clearAlgorithmResults();
+    updateEditorEmptyState();
+});
+
+function updateEditorEmptyState(): void {
+    editorEmptyState.classList.toggle('hidden', !isEditorViewActive || graphManager.size() > 0);
+}
+
+graphManager.onZoomChange((zoomPercent) => {
+    zoomIndicator.textContent = `${zoomPercent}%`;
+    zoomIndicator.classList.remove('opacity-0');
+    window.clearTimeout(zoomIndicatorTimeout);
+    zoomIndicatorTimeout = window.setTimeout(() => {
+        zoomIndicator.classList.add('opacity-0');
+    }, 1800);
+});
+
+resetCanvasPositionButton.addEventListener('click', () => graphManager.resetCanvasPosition());
+resetCanvasZoomButton.addEventListener('click', () => graphManager.resetZoom());
+
+function setAlgorithmResult(label: string, value: number): void {
+    const item = document.createElement('span');
+    item.className = 'algorithm-result-item';
+    item.append(`${label}: `);
+
+    const formattedValue = document.createElement('strong');
+    formattedValue.textContent = new Intl.NumberFormat('pt-BR', {
+        maximumFractionDigits: 2
+    }).format(value);
+    item.append(formattedValue);
+
+    algorithmResultItems.replaceChildren(item);
+    algorithmResults.classList.remove('hidden');
+}
+
+function clearAlgorithmResults(): void {
+    algorithmResultItems.replaceChildren();
+    algorithmResults.classList.add('hidden');
+}
+
 graphManager.onHighlightsChange((hasHighlights) => {
-    clearAlgorithmHighlightsButton?.classList.toggle('hidden', !hasHighlights);
+    algorithmHasHighlights = hasHighlights;
+    clearAlgorithmHighlightsButton?.classList.toggle('hidden', !hasHighlights || algorithmIsAnimating);
     toggleResultFocusButton?.classList.toggle('hidden', !hasHighlights);
     if (!hasHighlights) {
         toggleResultFocusButton?.setAttribute('aria-pressed', 'false');
@@ -34,7 +114,22 @@ graphManager.onHighlightsChange((hasHighlights) => {
     }
 });
 
-clearAlgorithmHighlightsButton?.addEventListener('click', () => graphManager.resetHighlights());
+graphManager.onAlgorithmAnimationChange((isAnimating) => {
+    algorithmIsAnimating = isAnimating;
+    stopAlgorithmButton?.classList.toggle('hidden', !isAnimating);
+    skipAlgorithmButton?.classList.toggle('hidden', !isAnimating);
+    clearAlgorithmHighlightsButton?.classList.toggle('hidden', !algorithmHasHighlights || isAnimating);
+});
+
+clearAlgorithmHighlightsButton?.addEventListener('click', () => {
+    graphManager.resetHighlights();
+    clearAlgorithmResults();
+});
+stopAlgorithmButton?.addEventListener('click', () => {
+    graphManager.stopAlgorithmAnimation();
+    clearAlgorithmResults();
+});
+skipAlgorithmButton?.addEventListener('click', () => graphManager.skipAlgorithmAnimation());
 toggleResultFocusButton?.addEventListener('click', () => {
     const active = toggleResultFocusButton.getAttribute('aria-pressed') !== 'true';
     toggleResultFocusButton.setAttribute('aria-pressed', String(active));
@@ -44,6 +139,8 @@ toggleResultFocusButton?.addEventListener('click', () => {
 
 if (editorTab && matrixTab) {
     editorTab.addEventListener("click", () => {
+        isEditorViewActive = true;
+        canvasViewControls.classList.remove("hidden");
         editorElem.classList.remove("hidden");
         matrixElem.classList.add("hidden");
         editorTools.classList.remove("hidden");
@@ -52,9 +149,13 @@ if (editorTab && matrixTab) {
         editorTab.setAttribute("data-selected", "true");
         matrixTab.removeAttribute("data-selected");
         canvas.setSize(editorElem.clientWidth, editorElem.clientHeight);
+        updateEditorEmptyState();
     });
 
     matrixTab.addEventListener("click", () => {
+        isEditorViewActive = false;
+        canvasViewControls.classList.add("hidden");
+        updateEditorEmptyState();
         matrixViewer.renderAdjacencyMatrix(graphManager.getVertices(), graphManager.getEdges());
         editorElem.classList.add("hidden");
         matrixElem.classList.remove("hidden");
@@ -158,12 +259,14 @@ async function openGraphFile(): Promise<void> {
     }
     graphManager.clear();
     graphManager.load(data.data);
+    setCurrentGraphFileName(data.fileName ?? 'Novo grafo');
 }
 
 async function clearGraph(): Promise<void> {
     try {
         await window.api.clearGraph();
         graphManager.clear();
+        setCurrentGraphFileName('Novo grafo');
     } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
         new Toast(`Erro ao limpar o grafo: ${detail}`, 5000);
@@ -188,6 +291,7 @@ async function saveGraph(): Promise<boolean> {
     if (!response) return false;
 
     if (!response.canceled) {
+        setCurrentGraphFileName(response.fileName ?? currentGraphFileName);
         graphManager.markSaved();
         new Toast('Grafo salvo com sucesso.', 5000);
         return true;
@@ -318,6 +422,7 @@ if (bfsButton) {
             return;
         }
 
+        clearAlgorithmResults();
         alert('Selecione o vértice de origem.');
         graphManager.resetHighlights();
         toolManager.setTool('select');
@@ -337,6 +442,7 @@ if (dfsButton) {
             return;
         }
 
+        clearAlgorithmResults();
         alert('Selecione o vértice de origem.');
         graphManager.resetHighlights();
         toolManager.setTool('select');
@@ -356,13 +462,15 @@ if (dijkstraButton) {
             return;
         }
 
+        clearAlgorithmResults();
         graphManager.resetHighlights();
         toolManager.setTool('select');
         alert('Selecione o vértice de origem.');
         graphManager.waitForVertexSelection((sourceVertex) => {
             alert('Selecione o vértice de destino.');
             graphManager.waitForVertexSelection(async (targetVertex) => {
-                await graphManager.runDijkstra(sourceVertex.getId(), targetVertex.getId());
+                const totalCost = await graphManager.runDijkstra(sourceVertex.getId(), targetVertex.getId());
+                if (totalCost !== null) setAlgorithmResult('Dijkstra - Custo total', totalCost);
             });
         });
     });
@@ -377,8 +485,10 @@ if (kruskalButton) {
             return;
         }
 
+        clearAlgorithmResults();
         toolManager.setTool('select');
-        await graphManager.runKruskal();
+        const totalCost = await graphManager.runKruskal();
+        if (totalCost !== null) setAlgorithmResult('Kruskal - Custo Total', totalCost);
     });
 }
 
@@ -391,11 +501,13 @@ if (primButton) {
             return;
         }
 
+        clearAlgorithmResults();
         graphManager.resetHighlights();
         toolManager.setTool('select');
 
         graphManager.waitForVertexSelection(async (startVertex) => {
-            await graphManager.runPrim(startVertex.getId());
+            const totalWeight = await graphManager.runPrim(startVertex.getId());
+            if (totalWeight !== null) setAlgorithmResult('Prim - Custo da MST', totalWeight);
         });
     });
 }

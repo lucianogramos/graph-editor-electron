@@ -37,9 +37,16 @@ export class GraphManager {
 
     private onVertexPickCallback: ((vertex: Vertex) => void) | null = null;
     private onHighlightsChangeCallback: ((hasHighlights: boolean) => void) | null = null;
+    private onUnsavedChangesChangeCallback: ((hasUnsavedChanges: boolean) => void) | null = null;
+    private onGraphSummaryChangeCallback: ((vertexCount: number, edgeCount: number) => void) | null = null;
+    private onAlgorithmAnimationChangeCallback: ((isAnimating: boolean) => void) | null = null;
+    private onZoomChangeCallback: ((zoomPercent: number) => void) | null = null;
     private hasAlgorithmHighlights: boolean = false;
     private resultFocusActive: boolean = false;
     private unsavedChanges: boolean = false;
+    private algorithmAnimationId: number = 0;
+    private cancelAnimationWait: (() => void) | null = null;
+    private skipAnimationCallback: (() => void) | null = null;
 
     constructor(
         containerId: string, 
@@ -71,6 +78,7 @@ export class GraphManager {
 
         workspace.style.setProperty('--grid-offset-x', `${this.canvas.x}px`);
         workspace.style.setProperty('--grid-offset-y', `${this.canvas.y}px`);
+        workspace.style.setProperty('--grid-size', `${28 * this.canvas.scale}px`);
     }
 
     private bindEvents(): void {
@@ -80,8 +88,8 @@ export class GraphManager {
                 
                 if (domEvent && domEvent.clientX !== undefined && this.containerElem) {
                     const rect = this.containerElem.getBoundingClientRect();
-                    const x = domEvent.clientX - rect.left - this.canvas.x;
-                    const y = domEvent.clientY - rect.top - this.canvas.y;
+                    const x = (domEvent.clientX - rect.left - this.canvas.x) / this.canvas.scale;
+                    const y = (domEvent.clientY - rect.top - this.canvas.y) / this.canvas.scale;
                     
                     await this.addVertex(x, y);
                 }
@@ -89,11 +97,30 @@ export class GraphManager {
         });
 
         if (this.containerElem) {
+            this.containerElem.addEventListener('wheel', (event: WheelEvent) => {
+                event.preventDefault();
+                if (!this.containerElem) return;
+
+                const rect = this.containerElem.getBoundingClientRect();
+                const nextScale = Math.min(5, Math.max(
+                    0.1,
+                    this.canvas.scale * (event.deltaY < 0 ? 1.1 : 1 / 1.1)
+                ));
+                if (nextScale === this.canvas.scale) return;
+
+                this.canvas.zoomAt({
+                    x: event.clientX - rect.left,
+                    y: event.clientY - rect.top
+                }, nextScale);
+                this.updateGridPosition();
+                this.onZoomChangeCallback?.(Math.round(nextScale * 100));
+            }, { passive: false });
+
             this.containerElem.addEventListener('mousemove', (domEvent: MouseEvent) => {
                 if (this.activeTool === 'edge' && this.containerElem) {
                     const rect = this.containerElem.getBoundingClientRect();
-                    const x = domEvent.clientX - rect.left - this.canvas.x;
-                    const y = domEvent.clientY - rect.top - this.canvas.y;
+                    const x = (domEvent.clientX - rect.left - this.canvas.x) / this.canvas.scale;
+                    const y = (domEvent.clientY - rect.top - this.canvas.y) / this.canvas.scale;
                     
                     this.updateSemiEdgePointer(x, y);
                 }
@@ -117,6 +144,21 @@ export class GraphManager {
 
     public getLayer(): Layer {
         return this.layer;
+    }
+
+    public resetCanvasPosition(): void {
+        this.canvas.setPosition(0, 0);
+        this.updateGridPosition();
+    }
+
+    public resetZoom(): void {
+        this.canvas.resetZoom();
+        this.updateGridPosition();
+        this.onZoomChangeCallback?.(100);
+    }
+
+    public onZoomChange(callback: (zoomPercent: number) => void): void {
+        this.onZoomChangeCallback = callback;
     }
 
     public async addVertex(x: number, y: number): Promise<Vertex> {
@@ -144,6 +186,7 @@ export class GraphManager {
 
         this.vertices.set(id, newVertex);
         this.markDirty();
+        this.notifyGraphSummaryChange();
         this.layer.batchDraw();
 
         return newVertex;
@@ -281,6 +324,7 @@ export class GraphManager {
 
         this.edges.push(newEdge);
         this.markDirty();
+        this.notifyGraphSummaryChange();
         this.reindexParallelEdges(source.getId(), target.getId());
         this.layer.batchDraw();
 
@@ -301,6 +345,7 @@ export class GraphManager {
         edge.destroy();
         this.edges = this.edges.filter(e => e !== edge);
         this.markDirty();
+        this.notifyGraphSummaryChange();
 
         this.reindexParallelEdges(sourceId, targetId);
         this.layer.batchDraw();
@@ -338,6 +383,7 @@ export class GraphManager {
 
         this.vertices.delete(vertex.getId());
         this.markDirty();
+        this.notifyGraphSummaryChange();
         this.layer.batchDraw();
     }
 
@@ -426,11 +472,15 @@ export class GraphManager {
     }
 
     public markSaved(): void {
+        if (!this.unsavedChanges) return;
         this.unsavedChanges = false;
+        this.onUnsavedChangesChangeCallback?.(false);
     }
 
     private markDirty(): void {
+        if (this.unsavedChanges) return;
         this.unsavedChanges = true;
+        this.onUnsavedChangesChangeCallback?.(true);
     }
 
     public clear(): void {
@@ -451,6 +501,7 @@ export class GraphManager {
         this.vertices.clear();
         this.vertexObservers.clear();
         this.markSaved();
+        this.notifyGraphSummaryChange();
         this.layer.batchDraw();
     }
 
@@ -462,6 +513,20 @@ export class GraphManager {
     public onHighlightsChange(callback: (hasHighlights: boolean) => void): void {
         this.onHighlightsChangeCallback = callback;
         callback(this.hasAlgorithmHighlights);
+    }
+
+    public onUnsavedChangesChange(callback: (hasUnsavedChanges: boolean) => void): void {
+        this.onUnsavedChangesChangeCallback = callback;
+        callback(this.unsavedChanges);
+    }
+
+    public onGraphSummaryChange(callback: (vertexCount: number, edgeCount: number) => void): void {
+        this.onGraphSummaryChangeCallback = callback;
+        this.notifyGraphSummaryChange();
+    }
+
+    private notifyGraphSummaryChange(): void {
+        this.onGraphSummaryChangeCallback?.(this.vertices.size, this.edges.length);
     }
 
     private setAlgorithmHighlights(active: boolean): void {
@@ -494,81 +559,151 @@ export class GraphManager {
         this.layer.batchDraw();
     }
 
-    private async animateResult(vertexIds: number[], edgeIds: number[], delayMs: number = 600): Promise<string[]> {
+    private async animateResult(
+        vertexIds: number[],
+        edgeIds: number[],
+        delayMs: number = 600
+    ): Promise<boolean> {
+        const animationId = ++this.algorithmAnimationId;
         this.resetHighlights();
-        const visitedLabels: string[] = [];
+        let nextIndex = 0;
+        this.setAlgorithmAnimating(true);
 
-        for (let i = 0; i < vertexIds.length; i++) {
-            const id = vertexIds[i];
-            const vertex = this.vertices.get(id);
-            let highlighted = false;
-            if (vertex) {
-                vertex.highlight(true);
-                visitedLabels.push(vertex.getLabel());
-                highlighted = true;
-            }
-
-            const edgeId = edgeIds[i - 1];
-            if (edgeId !== undefined) {
-                const edge = this.edges.find(candidate => candidate.getId() === edgeId);
-                if (edge) {
-                    edge.highlight(true);
-                    highlighted = true;
+        try {
+            for (let i = 0; i < vertexIds.length; i++) {
+                if (animationId !== this.algorithmAnimationId) {
+                    return false;
                 }
+
+                this.highlightAlgorithmResultItem(vertexIds, edgeIds, i);
+                nextIndex = i + 1;
+                await new Promise<void>(resolve => {
+                    const timeout = window.setTimeout(() => {
+                        this.cancelAnimationWait = null;
+                        this.skipAnimationCallback = null;
+                        resolve();
+                    }, delayMs);
+                    this.cancelAnimationWait = () => {
+                        window.clearTimeout(timeout);
+                        this.cancelAnimationWait = null;
+                        resolve();
+                    };
+                    this.skipAnimationCallback = () => {
+                        for (let remainingIndex = nextIndex; remainingIndex < vertexIds.length; remainingIndex++) {
+                            this.highlightAlgorithmResultItem(vertexIds, edgeIds, remainingIndex);
+                            nextIndex = remainingIndex + 1;
+                        }
+                        this.cancelAnimationWait?.();
+                    };
+                });
+
+                if (animationId !== this.algorithmAnimationId) return false;
+                if (nextIndex >= vertexIds.length) break;
             }
 
-            if (highlighted) this.setAlgorithmHighlights(true);
-            await new Promise(resolve => setTimeout(resolve, delayMs));
+            return true;
+        } finally {
+            if (animationId === this.algorithmAnimationId) {
+                this.skipAnimationCallback = null;
+                this.setAlgorithmAnimating(false);
+            }
+        }
+    }
+
+    private highlightAlgorithmResultItem(vertexIds: number[], edgeIds: number[], index: number): void {
+        let highlighted = false;
+        const vertex = this.vertices.get(vertexIds[index]);
+        if (vertex) {
+            vertex.highlight(true);
+            highlighted = true;
         }
 
-        return visitedLabels;
+        const edgeId = edgeIds[index - 1];
+        if (edgeId !== undefined) {
+            const edge = this.edges.find(candidate => candidate.getId() === edgeId);
+            if (edge) {
+                edge.highlight(true);
+                highlighted = true;
+            }
+        }
+
+        if (highlighted) this.setAlgorithmHighlights(true);
+    }
+
+    private setAlgorithmAnimating(isAnimating: boolean): void {
+        this.onAlgorithmAnimationChangeCallback?.(isAnimating);
+    }
+
+    public stopAlgorithmAnimation(): void {
+        if (!this.cancelAnimationWait) return;
+        this.algorithmAnimationId++;
+        this.skipAnimationCallback = null;
+        this.cancelAnimationWait();
+        this.resetHighlights();
+        this.setAlgorithmAnimating(false);
+    }
+
+    public skipAlgorithmAnimation(): void {
+        this.skipAnimationCallback?.();
+    }
+
+    public onAlgorithmAnimationChange(callback: (isAnimating: boolean) => void): void {
+        this.onAlgorithmAnimationChangeCallback = callback;
+        callback(this.cancelAnimationWait !== null);
     }
 
     public async runBfs(sourceVertexId: number): Promise<void> {
         const result: TraversalResult = await window.api.runBfs(sourceVertexId);
-        const visitedLabels = await this.animateResult(result.visitedOrder, result.edgeIds);
-        alert(`Ordem de visitação (BFS): ${visitedLabels.join(' → ')}`);
+        await this.animateResult(result.visitedOrder, result.edgeIds);
+        const labels = result.visitedOrder.map(id => this.vertices.get(id)?.getLabel() ?? String(id));
+        alert(`Ordem de visitação (BFS): ${labels.join(' → ')}`);
     }
 
     public async runDfs(sourceVertexId: number): Promise<void> {
         const result: TraversalResult = await window.api.runDfs(sourceVertexId);
-        const visitedLabels = await this.animateResult(result.visitedOrder, result.edgeIds);
-        alert(`Ordem de visitação (DFS): ${visitedLabels.join(' → ')}`);
+        await this.animateResult(result.visitedOrder, result.edgeIds);
+        const labels = result.visitedOrder.map(id => this.vertices.get(id)?.getLabel() ?? String(id));
+        alert(`Ordem de visitação (DFS): ${labels.join(' → ')}`);
     }
 
-    public async runDijkstra(sourceVertexId: number, targetVertexId: number): Promise<void> {
+    public async runDijkstra(sourceVertexId: number, targetVertexId: number): Promise<number | null> {
         const result: DijkstraResult = await window.api.runDijkstra(sourceVertexId, targetVertexId);
         console.log(result);
         if (result.path.length === 0) {
             this.resetHighlights();
             alert('Não existe caminho entre os vértices selecionados.');
-            return;
+            return null;
         }
 
-        const pathLabels = await this.animateResult(result.path, result.edgeIds);
-        alert(`Menor caminho (Dijkstra): ${pathLabels.join(' → ')}\nCusto total: ${result.totalCost}`);
+        const completed = await this.animateResult(result.path, result.edgeIds);
+        const labels = result.path.map(id => this.vertices.get(id)?.getLabel() ?? String(id));
+        alert(`Menor caminho (Dijkstra): ${labels.join(' → ')}\nCusto total: ${result.totalCost}`);
+        return completed ? result.totalCost : null;
     }
 
-    public async runKruskal(): Promise<void> {
+    public async runKruskal(): Promise<number | null> {
         const result: KruskalResult = await window.api.runKruskal();
         const edgeIds = result.edges.map(([edgeId]) => edgeId);
         const vertexIds = Array.from(new Set(result.edges.flatMap(([, u, v]) => [u, v])));
-        await this.animateResult(vertexIds, edgeIds);
+        const completed = await this.animateResult(vertexIds, edgeIds);
         const selectedEdges = result.edges.map(([, u, v]) => {
             const source = this.vertices.get(u)?.getLabel() ?? String(u);
             const target = this.vertices.get(v)?.getLabel() ?? String(v);
             return `${source} - ${target}`;
         });
         alert(`Arestas selecionadas (Kruskal):\n${selectedEdges.join('\n') || 'Nenhuma aresta.'}`);
+        return completed ? result.cost : null;
     }
 
-    public async runPrim(sourceVertexId: number): Promise<void> {
+    public async runPrim(sourceVertexId: number): Promise<number | null> {
         const result: PrimResult = await window.api.runPrim(sourceVertexId);
-        const visitedLabels = await this.animateResult(
+        const completed = await this.animateResult(
             result.visitedOrder,
             result.mstEdges.map(edge => edge.edgeId)
         );
-        alert(`Árvore geradora mínima (Prim) - Custo total: ${result.totalWeight}\nOrdem de inclusão: ${visitedLabels.join(' → ')}`);
+        const labels = result.visitedOrder.map(id => this.vertices.get(id)?.getLabel() ?? String(id));
+        alert(`Árvore geradora mínima (Prim) - Custo total: ${result.totalWeight}\nOrdem de inclusão: ${labels.join(' → ')}`);
+        return completed ? result.totalWeight : null;
     }
 
 }

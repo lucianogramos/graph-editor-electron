@@ -2,37 +2,85 @@ import { getCurrentTheme, updateTheme } from "./theme";
 
 export async function titleBarInit() {
     let currentDropdownMenuOpen: HTMLElement | null = null;
+    const sidebar = document.getElementById('title-sidebar');
+    const sidebarToggle = document.getElementById('title-sidebar-toggle') as HTMLButtonElement | null;
+    const sidebarBackdrop = document.getElementById('title-sidebar-backdrop');
+    const wideTitleBar = window.matchMedia('(min-width: 40rem)');
+
+    const setDropdownOpen = (menu: HTMLElement, isOpen: boolean) => {
+        menu.classList.toggle('flex', isOpen);
+        document.querySelector(`[data-dropdown-trigger="${menu.id}"]`)?.setAttribute('aria-expanded', String(isOpen));
+    };
+
+    const closeSidebar = () => {
+        if (wideTitleBar.matches) return;
+        document.body.classList.remove('title-sidebar-open');
+        sidebarToggle?.setAttribute('aria-expanded', 'false');
+        sidebarToggle?.setAttribute('aria-label', 'Abrir menu');
+        sidebar?.setAttribute('aria-hidden', 'true');
+        if (currentDropdownMenuOpen) {
+            setDropdownOpen(currentDropdownMenuOpen, false);
+            currentDropdownMenuOpen = null;
+        }
+    };
+
+    sidebarToggle?.addEventListener('click', () => {
+        const isOpen = document.body.classList.toggle('title-sidebar-open');
+        sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+        sidebarToggle.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+        sidebar?.setAttribute('aria-hidden', String(!isOpen));
+    });
+
+    sidebarBackdrop?.addEventListener('click', closeSidebar);
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeSidebar();
+    });
+
+    if (wideTitleBar.matches) sidebar?.setAttribute('aria-hidden', 'false');
+    wideTitleBar.addEventListener('change', (event) => {
+        if (event.matches) {
+            document.body.classList.remove('title-sidebar-open');
+            sidebarToggle?.setAttribute('aria-expanded', 'false');
+            sidebarToggle?.setAttribute('aria-label', 'Abrir menu');
+            sidebar?.setAttribute('aria-hidden', 'false');
+        } else {
+            sidebar?.setAttribute('aria-hidden', 'true');
+        }
+        if (currentDropdownMenuOpen) {
+            setDropdownOpen(currentDropdownMenuOpen, false);
+            currentDropdownMenuOpen = null;
+        }
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-dropdown-trigger]').forEach((trigger) => {
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const menuId = trigger.getAttribute('data-dropdown-trigger');
+            const targetMenu = menuId ? document.getElementById(menuId) : null;
+            if (!targetMenu) return;
+
+            if (currentDropdownMenuOpen === targetMenu) {
+                setDropdownOpen(targetMenu, false);
+                currentDropdownMenuOpen = null;
+                return;
+            }
+
+            if (currentDropdownMenuOpen) setDropdownOpen(currentDropdownMenuOpen, false);
+            currentDropdownMenuOpen = targetMenu;
+            setDropdownOpen(targetMenu, true);
+        });
+    });
 
     document.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;
-        const trigger = target.closest('[data-dropdown-trigger]');
-
-        // Se o usuário clicou em um gatilho de dropdown
-        if (trigger) {
-            e.stopPropagation();
-            const menuId = trigger.getAttribute('data-dropdown-trigger');
-            const targetMenu = document.getElementById(menuId!);
-            if (targetMenu === null) return;
-            if (currentDropdownMenuOpen === null) {
-                currentDropdownMenuOpen = targetMenu;
-                targetMenu.classList.add('flex');
-            }
-            else if (targetMenu === currentDropdownMenuOpen) {
-                currentDropdownMenuOpen = null;
-                targetMenu.classList.remove('flex');
-            }
-            else {
-                currentDropdownMenuOpen.classList.remove('flex');
-                currentDropdownMenuOpen = targetMenu;
-                targetMenu.classList.add('flex');
-            }
-
-            return;
+        if (currentDropdownMenuOpen !== null) { 
+            setDropdownOpen(currentDropdownMenuOpen, false);
+            currentDropdownMenuOpen = null;
         }
 
-        if (currentDropdownMenuOpen !== null) { 
-            currentDropdownMenuOpen.classList.remove('flex');
-            currentDropdownMenuOpen = null;
+        if (target.closest('#title-sidebar .title-bar-dropdown-menu-option, #title-sidebar #toggle-theme-button')) {
+            closeSidebar();
         }
     });
 
@@ -40,8 +88,9 @@ export async function titleBarInit() {
         menu.addEventListener('click', (e) => {
             const target = e.target as HTMLElement;
             if (target.closest('.title-bar-dropdown-menu-option')) {
-                menu.classList.remove('flex');
+                setDropdownOpen(menu as HTMLElement, false);
                 currentDropdownMenuOpen = null;
+                closeSidebar();
             }
             e.stopPropagation();
         });

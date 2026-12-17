@@ -1,4 +1,5 @@
 import { app, ipcMain, BrowserWindow, dialog } from 'electron';
+import { basename } from 'node:path';
 import { IPC_CHANNELS } from '../shared/channels';
 import { AppWindow } from './app-window';
 import { Themes } from './components/themes/types';
@@ -116,6 +117,7 @@ ipcMain.handle(IPC_CHANNELS.OPEN_GRAPH, async (event) => {
 
     return {
         canceled: false,
+        fileName: basename(result.filePaths[0]),
         data: response
     };
 });
@@ -167,7 +169,7 @@ ipcMain.handle(IPC_CHANNELS.SAVE_GRAPH, async (event, vertexRenderingData: {[id:
         });
     });
 
-    if (!ret.error) return { canceled: false };
+    if (!ret.error) return { canceled: false, fileName: basename(filePath) };
     return {
         canceled: true,
         message: ret.data!.message

@@ -37,6 +37,10 @@ export class CanvasImpl implements Canvas {
         return this.stage.y();
     }
 
+    public get scale(): number {
+        return this.stage.scaleX();
+    }
+
     public setWidth(width: number): void {
         this.stage.width(width);
     }
@@ -54,6 +58,31 @@ export class CanvasImpl implements Canvas {
 
     public setDraggable(draggable: boolean): void {
         this.stage.draggable(draggable);
+    }
+
+    public setPosition(x: number, y: number): void {
+        this.stage.position({ x, y });
+        this.stage.batchDraw();
+    }
+
+    public zoomAt(point: { x: number; y: number }, scale: number): void {
+        const oldScale = this.stage.scaleX();
+        const graphPoint = {
+            x: (point.x - this.stage.x()) / oldScale,
+            y: (point.y - this.stage.y()) / oldScale
+        };
+
+        this.stage.scale({ x: scale, y: scale });
+        this.stage.position({
+            x: point.x - graphPoint.x * scale,
+            y: point.y - graphPoint.y * scale
+        });
+        this.stage.batchDraw();
+    }
+
+    public resetZoom(): void {
+        this.stage.scale({ x: 1, y: 1 });
+        this.stage.batchDraw();
     }
 
     public addLayer(layer: Layer): void {

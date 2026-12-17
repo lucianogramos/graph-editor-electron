@@ -25,6 +25,7 @@ export interface VertexData {
 export interface SaveFileError {
     canceled: boolean;
     message?: string;
+    fileName?: string;
 }
 
 export interface DijkstraResult {
@@ -40,6 +41,7 @@ export interface TraversalResult {
 
 export interface KruskalResult {
     edges: [number, number, number][]; // [0]: edgeId, [1]: vertexId1, [2]: vertexId2
+    cost: number;
 }
 
 export interface PrimResult {
@@ -50,7 +52,7 @@ export interface PrimResult {
 
 export interface Api {
     quit: () => void;
-    openGraph: () => Promise<{ canceled: boolean, message?: string, data?: VertexData[] }>
+    openGraph: () => Promise<{ canceled: boolean, message?: string, fileName?: string, data?: VertexData[] }>
     saveGraph: (vertexRenderingData: {[id: number]: { x: number, y: number, label: string }}) => Promise<SaveFileError>;
     exportAdjMatrix: (vertexLabels: Record<number, string>) => Promise<SaveFileError>;
     getTheme: () => Promise<Themes>;
